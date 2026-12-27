@@ -715,6 +715,44 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
+  /* -------------------- Custom In-App Confirm Dialog -------------------- */
+  let confirmCallback = null;
+
+  function showConfirmDialog({
+    title = 'Konfirmasi',
+    message = 'Apakah Anda yakin?',
+    confirmText = 'Hapus',
+    cancelText = 'Batal',
+    icon = '🗑️',
+    danger = true,
+    onConfirm
+  }) {
+    const backdrop = $('confirm-backdrop');
+    if (!backdrop) return;
+    $('confirm-title').textContent = title;
+    $('confirm-message').textContent = message;
+    const iconEl = $('confirm-icon');
+    iconEl.textContent = icon;
+    iconEl.className = `confirm-icon ${danger ? 'danger' : 'primary'}`;
+    const okBtn = $('confirm-ok');
+    okBtn.textContent = confirmText;
+    okBtn.className = `confirm-btn ok ${danger ? 'danger' : 'primary'}`;
+    $('confirm-cancel').textContent = cancelText;
+    confirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+
+    const wasOpen = backdrop.classList.contains('open');
+    backdrop.classList.add('open');
+    if (!wasOpen) pushNavHistory('confirm');
+  }
+
+  function closeConfirmDialog(fromPopState = false) {
+    const backdrop = $('confirm-backdrop');
+    if (!backdrop || !backdrop.classList.contains('open')) return;
+    backdrop.classList.remove('open');
+    confirmCallback = null;
+    if (!fromPopState) popNavHistorySafely();
+  }
+
   /* -------------------- Theme & PWA -------------------- */
   function applyTheme() {
     document.documentElement.dataset.theme = state.settings.darkMode ? 'dark' : 'light';
@@ -852,6 +890,10 @@
   }
 
   function handleBackPress(fromPopState = false) {
+    if ($('confirm-backdrop')?.classList.contains('open')) {
+      closeConfirmDialog(fromPopState);
+      return true;
+    }
     if ($('photo-lightbox')?.classList.contains('open')) {
       closeLightbox(fromPopState);
       return true;
@@ -2646,16 +2688,24 @@
           const note = (usedTx || usedBg)
             ? ` ${usedTx} transaksi dan ${usedBg} anggaran terkait akan dipindahkan ke "Lainnya".`
             : '';
-          if (!confirm(`Hapus kategori "${editing.name}"?${note}`)) return;
-          const key = type === 'INCOME' ? 'income' : 'expense';
-          state.categories[key] = state.categories[key].filter(c => c.id !== editing.id);
-          state.transactions.forEach(t => { if (t.categoryId === editing.id) t.categoryId = fallbackId; });
-          state.budgets.forEach(b => { if (b.categoryId === editing.id) b.categoryId = fallbackId; });
-          if (txDraft.categoryId === editing.id) txDraft.categoryId = fallbackId;
-          saveState();
-          closeSheet();
-          showToast('Kategori dihapus');
-          renderAll();
+          showConfirmDialog({
+            title: 'Hapus Kategori?',
+            message: `Kategori "${editing.name}" akan dihapus.${note}`,
+            confirmText: 'Hapus',
+            icon: '🗑️',
+            danger: true,
+            onConfirm: () => {
+              const key = type === 'INCOME' ? 'income' : 'expense';
+              state.categories[key] = state.categories[key].filter(c => c.id !== editing.id);
+              state.transactions.forEach(t => { if (t.categoryId === editing.id) t.categoryId = fallbackId; });
+              state.budgets.forEach(b => { if (b.categoryId === editing.id) b.categoryId = fallbackId; });
+              if (txDraft.categoryId === editing.id) txDraft.categoryId = fallbackId;
+              saveState();
+              closeSheet();
+              showToast('Kategori dihapus');
+              renderAll();
+            }
+          });
         });
       }
     };
@@ -2901,12 +2951,20 @@
       const delBtn = $('gf-delete');
       if (delBtn) {
         delBtn.addEventListener('click', () => {
-          if (!confirm(`Hapus target "${editing.name}"?`)) return;
-          state.goals = (state.goals || []).filter(x => x.id !== editing.id);
-          saveState();
-          closeSheet();
-          showToast('Target dihapus');
-          renderAll();
+          showConfirmDialog({
+            title: 'Hapus Target?',
+            message: `Target tabungan "${editing.name}" akan dihapus dari daftar Anda.`,
+            confirmText: 'Hapus',
+            icon: '🎯',
+            danger: true,
+            onConfirm: () => {
+              state.goals = (state.goals || []).filter(x => x.id !== editing.id);
+              saveState();
+              closeSheet();
+              showToast('Target dihapus');
+              renderAll();
+            }
+          });
         });
       }
     };
@@ -3080,12 +3138,20 @@
       const delBtn = $('rf-delete');
       if (delBtn) {
         delBtn.addEventListener('click', () => {
-          if (!confirm(`Hapus jadwal "${editing.name}"?`)) return;
-          state.recurring = (state.recurring || []).filter(x => x.id !== editing.id);
-          saveState();
-          closeSheet();
-          showToast('Jadwal rutin dihapus');
-          renderAll();
+          showConfirmDialog({
+            title: 'Hapus Jadwal Rutin?',
+            message: `Jadwal "${editing.name}" tidak akan muncul lagi setiap bulan.`,
+            confirmText: 'Hapus',
+            icon: '🔁',
+            danger: true,
+            onConfirm: () => {
+              state.recurring = (state.recurring || []).filter(x => x.id !== editing.id);
+              saveState();
+              closeSheet();
+              showToast('Jadwal rutin dihapus');
+              renderAll();
+            }
+          });
         });
       }
     };
@@ -3195,15 +3261,23 @@
       const delBtn = $('wf-delete');
       if (delBtn) {
         delBtn.addEventListener('click', () => {
-          if (!confirm(`Hapus dompet "${editing.name}" beserta transaksi terkait?`)) return;
-          state.wallets = state.wallets.filter(w => w.id !== editing.id);
-          state.transactions = state.transactions.filter(t => t.walletId !== editing.id && t.toWalletId !== editing.id);
-          state.budgets = state.budgets.filter(b => b.walletId !== editing.id);
-          if (ui.selectedWalletId === editing.id) ui.selectedWalletId = ALL_WALLETS;
-          saveState();
-          closeSheet();
-          showToast('Dompet dihapus');
-          renderAll();
+          showConfirmDialog({
+            title: 'Hapus Dompet?',
+            message: `Dompet "${editing.name}" beserta seluruh transaksi dan anggaran terkait akan dihapus.`,
+            confirmText: 'Hapus',
+            icon: '💼',
+            danger: true,
+            onConfirm: () => {
+              state.wallets = state.wallets.filter(w => w.id !== editing.id);
+              state.transactions = state.transactions.filter(t => t.walletId !== editing.id && t.toWalletId !== editing.id);
+              state.budgets = state.budgets.filter(b => b.walletId !== editing.id);
+              if (ui.selectedWalletId === editing.id) ui.selectedWalletId = ALL_WALLETS;
+              saveState();
+              closeSheet();
+              showToast('Dompet dihapus');
+              renderAll();
+            }
+          });
         });
       }
     };
@@ -3707,35 +3781,41 @@
           showToast('File backup tidak memiliki dompet');
           return;
         }
-        if (!confirm(`Pulihkan ${parsed.wallets.length} dompet, ${parsed.transactions.length} transaksi, dan ${parsed.budgets.length} anggaran? Data saat ini akan diganti.`)) {
-          return;
-        }
-        state = {
-          wallets: parsed.wallets,
-          categories: ensureCategories(parsed.categories),
-          transactions: parsed.transactions,
-          budgets: parsed.budgets,
-          goals: Array.isArray(parsed.goals) ? parsed.goals : [],
-          recurring: Array.isArray(parsed.recurring) ? parsed.recurring : [],
-          settings: {
-            ...state.settings,
-            hideBalance: Boolean(parsed.settings?.hideBalance),
-            darkMode: Boolean(parsed.settings?.darkMode)
-          }
-        };
-        if (parsed.photos && typeof parsed.photos === 'object') {
-          await PhotoStore.clear();
-          const entries = Object.entries(parsed.photos);
-          for (const [id, dataUrl] of entries) {
-            if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
-              await PhotoStore.put(id, dataUrl);
+        showConfirmDialog({
+          title: 'Pulihkan Backup?',
+          message: `Pulihkan ${parsed.wallets.length} dompet, ${parsed.transactions.length} transaksi, dan ${parsed.budgets.length} anggaran? Data saat ini akan diganti.`,
+          confirmText: 'Pulihkan',
+          icon: '📥',
+          danger: false,
+          onConfirm: async () => {
+            state = {
+              wallets: parsed.wallets,
+              categories: ensureCategories(parsed.categories),
+              transactions: parsed.transactions,
+              budgets: parsed.budgets,
+              goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+              recurring: Array.isArray(parsed.recurring) ? parsed.recurring : [],
+              settings: {
+                ...state.settings,
+                hideBalance: Boolean(parsed.settings?.hideBalance),
+                darkMode: Boolean(parsed.settings?.darkMode)
+              }
+            };
+            if (parsed.photos && typeof parsed.photos === 'object') {
+              await PhotoStore.clear();
+              const entries = Object.entries(parsed.photos);
+              for (const [id, dataUrl] of entries) {
+                if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+                  await PhotoStore.put(id, dataUrl);
+                }
+              }
             }
+            ui.selectedWalletId = ALL_WALLETS;
+            saveState();
+            renderAll();
+            showToast('Backup berhasil dipulihkan!');
           }
-        }
-        ui.selectedWalletId = ALL_WALLETS;
-        saveState();
-        renderAll();
-        showToast('Backup berhasil dipulihkan!');
+        });
       } catch {
         showToast('Gagal membaca file JSON');
       }
@@ -3857,14 +3937,22 @@
       if (file) importBackup(file);
       e.target.value = '';
     });
-    $('btn-reset-data').addEventListener('click', async () => {
-      if (!confirm('Hapus semua dompet, kategori khusus, transaksi, foto, target tabungan, jadwal rutin, dan anggaran dari perangkat ini? Pastikan sudah ekspor backup jika perlu.')) return;
-      state = defaultState();
-      await PhotoStore.clear();
-      ui.selectedWalletId = ALL_WALLETS;
-      saveState();
-      renderAll();
-      showToast('Semua data telah direset');
+    $('btn-reset-data').addEventListener('click', () => {
+      showConfirmDialog({
+        title: 'Hapus Semua Data?',
+        message: 'Semua dompet, kategori khusus, transaksi, foto, target tabungan, jadwal rutin, dan anggaran di perangkat ini akan dihapus permanen.',
+        confirmText: 'Hapus Semua',
+        icon: '⚠️',
+        danger: true,
+        onConfirm: async () => {
+          state = defaultState();
+          await PhotoStore.clear();
+          ui.selectedWalletId = ALL_WALLETS;
+          saveState();
+          renderAll();
+          showToast('Semua data telah direset');
+        }
+      });
     });
 
     // Wallets sub-page
@@ -3926,14 +4014,34 @@
     $('tx-modal-close').addEventListener('click', () => closeTxModal(false));
     $('tx-modal-delete').addEventListener('click', () => {
       if (!txDraft.editingId) return;
-      if (!confirm('Hapus transaksi ini?')) return;
-      const target = state.transactions.find(t => t.id === txDraft.editingId);
-      if (target?.photoId) PhotoStore.remove(target.photoId);
-      state.transactions = state.transactions.filter(t => t.id !== txDraft.editingId);
-      saveState();
-      closeTxModal(false);
-      showToast('Transaksi dihapus');
-      renderAll();
+      showConfirmDialog({
+        title: 'Hapus Transaksi?',
+        message: 'Transaksi ini akan dihapus permanen dan saldo dompet akan disesuaikan kembali.',
+        confirmText: 'Hapus',
+        icon: '🗑️',
+        danger: true,
+        onConfirm: () => {
+          const target = state.transactions.find(t => t.id === txDraft.editingId);
+          if (target?.photoId) PhotoStore.remove(target.photoId);
+          state.transactions = state.transactions.filter(t => t.id !== txDraft.editingId);
+          saveState();
+          closeTxModal(false);
+          showToast('Transaksi dihapus');
+          renderAll();
+        }
+      });
+    });
+
+    // Custom confirm dialog buttons
+    $('confirm-cancel').addEventListener('click', () => closeConfirmDialog(false));
+    $('confirm-backdrop').addEventListener('click', e => {
+      if (e.target === $('confirm-backdrop')) closeConfirmDialog(false);
+    });
+    $('confirm-ok').addEventListener('click', () => {
+      const fn = confirmCallback;
+      confirmCallback = null;
+      closeConfirmDialog(false);
+      if (typeof fn === 'function') fn();
     });
     document.querySelectorAll('.seg-tab[data-tx-type]').forEach(btn => {
       btn.addEventListener('click', () => {
