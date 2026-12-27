@@ -1777,12 +1777,54 @@
     }
   }
 
+  function renderTxWalletTabs() {
+    const el = $('tx-wallet-tabs');
+    if (!el) return;
+    if (ui.selectedWalletId !== ALL_WALLETS && !getWalletById(ui.selectedWalletId)) {
+      ui.selectedWalletId = ALL_WALLETS;
+    }
+    const items = [
+      { id: ALL_WALLETS, name: 'Total', isAll: true, color: '' },
+      ...state.wallets.map(w => ({ id: w.id, name: w.name, isAll: false, color: w.color || '#2563EB' }))
+    ];
+    el.innerHTML = items.map(item => {
+      const active = ui.selectedWalletId === item.id;
+      const prefix = item.isAll
+        ? `<span style="font-size:12px;line-height:1;">🌐</span>`
+        : `<span class="tx-wallet-tab-dot" style="background:${escapeHtml(item.color)};"></span>`;
+      return `
+        <button type="button" role="tab" aria-selected="${active ? 'true' : 'false'}"
+          class="tx-wallet-tab ${active ? 'active' : ''}" data-tx-wallet-tab="${escapeHtml(item.id)}">
+          ${prefix}
+          <span>${escapeHtml(item.name)}</span>
+        </button>
+      `;
+    }).join('');
+
+    el.querySelectorAll('[data-tx-wallet-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const wid = btn.dataset.txWalletTab;
+        if (ui.selectedWalletId === wid) return;
+        ui.selectedWalletId = wid;
+        renderTransactions();
+      });
+    });
+
+    const activeBtn = el.querySelector('.tx-wallet-tab.active');
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }
+
   function renderTransactions() {
-    renderWalletChip($('tx-wallet-chip'));
+    renderTxWalletTabs();
     const balances = computeWalletBalances();
-    const saldo = ui.selectedWalletId === ALL_WALLETS
-      ? computeTotalBalance(balances)
-      : (balances[ui.selectedWalletId] || 0);
+    const activeWallet = ui.selectedWalletId === ALL_WALLETS ? null : getWalletById(ui.selectedWalletId);
+    const saldoLbl = $('tx-saldo-label');
+    if (saldoLbl) saldoLbl.textContent = activeWallet ? `Saldo ${activeWallet.name}` : 'Total Saldo';
+    const saldo = activeWallet
+      ? (balances[activeWallet.id] || 0)
+      : computeTotalBalance(balances);
     $('tx-saldo').textContent = formatRupiah(saldo, { forceHide: true });
 
     // Month tabs (prev, selected, next)
@@ -3760,13 +3802,6 @@
     $('btn-account-install-pwa').addEventListener('click', triggerPwaInstall);
 
     // Transactions
-    $('tx-wallet-chip').addEventListener('click', () => {
-      openWalletPicker({
-        includeAll: true,
-        currentId: ui.selectedWalletId,
-        onPick: id => { ui.selectedWalletId = id; renderAll(); }
-      });
-    });
     $('btn-tx-search').addEventListener('click', openSearchSheet);
     $('btn-tx-reports').addEventListener('click', () => navigate('reports'));
     $('btn-toggle-calendar').addEventListener('click', () => {

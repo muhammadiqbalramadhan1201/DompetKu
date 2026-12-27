@@ -209,14 +209,14 @@
       <section id="page-transactions" class="page">
         <div class="top-chrome">
           <div class="top-chrome-row">
-            <div style="width:44px;"></div>
-            <button class="wallet-chip" id="tx-wallet-chip"></button>
+            <h2 class="font-display fw-bold" style="font-size:19px;flex:1;">Transaksi</h2>
             <button class="icon-btn" id="btn-tx-search" aria-label="Cari transaksi">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </button>
           </div>
+          <div class="tx-wallet-tabs" id="tx-wallet-tabs" role="tablist" aria-label="Pilih dompet"></div>
           <div class="saldo-center">
-            <div class="lbl">Saldo</div>
+            <div class="lbl" id="tx-saldo-label">Total Saldo</div>
             <div class="num" id="tx-saldo">Rp 0</div>
           </div>
           <div class="month-tabs" id="tx-month-tabs"></div>
