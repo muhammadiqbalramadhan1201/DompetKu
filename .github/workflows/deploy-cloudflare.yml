@@ -121,10 +121,8 @@ jobs:
 
           BUILD_DATE=$(date -u +"%d %b %Y")
           APP_VERSION="v1.0 (${GITHUB_RUN_NUMBER})"
-          sed -i "s|__APK_DOWNLOAD_URL__|./DompetKu.apk|g" cloudflare-dist/index.html
-          sed -i "s|__APK_SIZE__|${APK_SIZE}|g" cloudflare-dist/index.html
-          sed -i "s|__BUILD_DATE__|${BUILD_DATE}|g" cloudflare-dist/index.html
-          sed -i "s|__APP_VERSION__|${APP_VERSION}|g" cloudflare-dist/index.html
+          sed -i "s|Android • v1.0 • ~5.1 MB|Android • ${APP_VERSION} • ${APK_SIZE}|g" cloudflare-dist/index.html
+          sed -i "s|Build otomatis GitHub Actions • Android 7.0+ • CDN Cloudflare|Diperbarui otomatis: ${BUILD_DATE} • Android 7.0+ • CDN Cloudflare|g" cloudflare-dist/index.html
           ls -lh cloudflare-dist/
 
       - name: Check Cloudflare secrets
