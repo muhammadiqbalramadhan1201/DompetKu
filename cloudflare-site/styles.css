@@ -1609,4 +1609,139 @@ button {
   gap: 8px;
 }
 
+/* Monthly Ending Balance Recap */
+.recap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.recap-range-toggle {
+  display: inline-flex;
+  background: var(--surface-variant);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.recap-range-btn {
+  border-radius: 999px;
+  padding: 5px 10px;
+  min-height: 30px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.recap-range-btn.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+[data-theme="dark"] .recap-range-btn.active {
+  color: #0B1220;
+}
+.recap-kpi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-variant);
+}
+.recap-kpi-lbl {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.recap-kpi-val {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.recap-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.recap-delta-pill.up { background: rgba(5, 150, 105, 0.14); color: var(--income); }
+.recap-delta-pill.down { background: rgba(225, 29, 72, 0.14); color: var(--expense); }
+.recap-delta-pill.neutral { background: var(--primary-soft); color: var(--on-primary-soft); }
+.recap-chart-wrap {
+  height: 168px;
+  width: 100%;
+  margin-top: 12px;
+}
+.recap-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--outline);
+  border-radius: 14px;
+}
+.recap-table {
+  width: 100%;
+  min-width: 390px;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.recap-table thead th {
+  background: var(--surface-variant);
+  color: var(--muted);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+  padding: 10px 8px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--outline);
+}
+.recap-table tbody td,
+.recap-table tfoot td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--outline);
+  white-space: nowrap;
+}
+.recap-table th.num,
+.recap-table td.num {
+  text-align: right;
+}
+.recap-table tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.recap-table tbody tr:hover {
+  background: var(--surface-variant);
+}
+.recap-table tbody tr.active {
+  background: var(--primary-soft);
+}
+.recap-table tbody tr.active td:first-child {
+  color: var(--on-primary-soft);
+  font-weight: 800;
+}
+.recap-table tfoot td {
+  background: var(--surface-variant);
+  font-weight: 800;
+  border-bottom: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.recap-sub-trf {
+  display: block;
+  font-size: 9.5px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-top: 1px;
+}
+
 .hidden { display: none !important; }

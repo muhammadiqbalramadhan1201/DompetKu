@@ -570,6 +570,7 @@
     bgMonth: currentMonthKey(),
     repMonth: currentMonthKey(),
     repMetric: 'EXPENSE',
+    repRange: 6, // 6 | 12
     catTab: 'EXPENSE',
     deferredInstallPrompt: null,
     swOfflineReady: false
@@ -1202,6 +1203,327 @@
       ctx.fillStyle = mutedCol;
       ctx.fillText(m.label, centerX, padTop + chartH + 6);
     });
+  }
+
+  function getIncludedWalletIds(walletId = ui.selectedWalletId) {
+    if (walletId === ALL_WALLETS) {
+      return new Set(state.wallets.filter(w => w.includeInTotal !== false).map(w => w.id));
+    }
+    return new Set([walletId]);
+  }
+
+  function computeMonthlyRecap(endMonthKey = ui.repMonth, count = ui.repRange || 6, walletId = ui.selectedWalletId) {
+    const included = getIncludedWalletIds(walletId);
+    const monthsCount = count === 12 ? 12 : 6;
+    const firstMonthKey = shiftMonth(endMonthKey, -(monthsCount - 1));
+
+    let runningBalance = 0;
+    state.wallets.forEach(w => {
+      if (included.has(w.id)) runningBalance += Number(w.initialBalance) || 0;
+    });
+
+    const monthlyMap = {};
+    for (let i = monthsCount - 1; i >= 0; i--) {
+      const mk = shiftMonth(endMonthKey, -i);
+      monthlyMap[mk] = { income: 0, expense: 0, transferDelta: 0 };
+    }
+
+    state.transactions.forEach(tx => {
+      if (!tx.date || tx.date.length < 7) return;
+      const mk = tx.date.slice(0, 7);
+      const amt = Number(tx.amount) || 0;
+      const fromInc = included.has(tx.walletId);
+      const toInc = Boolean(tx.toWalletId && included.has(tx.toWalletId));
+
+      let delta = 0;
+      if (tx.type === 'INCOME' && fromInc) delta = amt;
+      else if (tx.type === 'EXPENSE' && fromInc) delta = -amt;
+      else if (tx.type === 'TRANSFER') {
+        if (fromInc) delta -= amt;
+        if (toInc) delta += amt;
+      }
+
+      if (mk < firstMonthKey) {
+        runningBalance += delta;
+      } else if (mk in monthlyMap) {
+        const bucket = monthlyMap[mk];
+        if (tx.type === 'INCOME' && fromInc) bucket.income += amt;
+        else if (tx.type === 'EXPENSE' && fromInc) bucket.expense += amt;
+        else if (tx.type === 'TRANSFER') bucket.transferDelta += delta;
+      }
+    });
+
+    const rows = [];
+    let totalIncome = 0;
+    let totalExpense = 0;
+    let totalDiff = 0;
+
+    for (let i = monthsCount - 1; i >= 0; i--) {
+      const mk = shiftMonth(endMonthKey, -i);
+      const [yy, mm] = mk.split('-').map(Number);
+      const b = monthlyMap[mk];
+      const net = b.income - b.expense;
+      const balanceDiff = net + b.transferDelta;
+      const startBalance = runningBalance;
+      runningBalance += balanceDiff;
+
+      totalIncome += b.income;
+      totalExpense += b.expense;
+      totalDiff += balanceDiff;
+
+      rows.push({
+        monthKey: mk,
+        shortLabel: MONTHS_SHORT[mm - 1],
+        label: `${MONTHS_SHORT[mm - 1]} '${String(yy).slice(2)}`,
+        fullLabel: `${MONTHS_ID[mm - 1]} ${yy}`,
+        income: b.income,
+        expense: b.expense,
+        net,
+        transferDelta: b.transferDelta,
+        balanceDiff,
+        startBalance,
+        endingBalance: runningBalance
+      });
+    }
+
+    return {
+      rows,
+      totalIncome,
+      totalExpense,
+      totalDiff,
+      finalBalance: runningBalance
+    };
+  }
+
+  function drawBalanceHistoryChart(recapRows = null) {
+    const canvas = $('balance-history-canvas');
+    if (!canvas || ui.route !== 'reports') return;
+    const rows = recapRows || computeMonthlyRecap(ui.repMonth, ui.repRange, ui.selectedWalletId).rows;
+    if (!rows.length) return;
+
+    const { ctx, w, h } = sizeCanvas(canvas, 168);
+    ctx.clearRect(0, 0, w, h);
+
+    const primaryCol = getCssColor('--primary') || '#2563EB';
+    const outlineCol = getCssColor('--outline') || '#DCE4F0';
+    const mutedCol = getCssColor('--muted') || '#64748B';
+    const surfaceCol = getCssColor('--surface') || '#FFFFFF';
+
+    const values = rows.map(r => r.endingBalance);
+    let minV = Math.min(0, ...values);
+    let maxV = Math.max(10000, ...values);
+    if (minV === maxV) maxV = minV + 10000;
+    const span = maxV - minV;
+    const padTop = 18;
+    const padBottom = 26;
+    const padLeft = 10;
+    const padRight = 54;
+    const chartW = Math.max(20, w - padLeft - padRight);
+    const chartH = Math.max(20, h - padTop - padBottom);
+
+    const yFor = v => padTop + chartH - ((v - minV) / span) * chartH;
+    const xFor = i => rows.length === 1 ? padLeft + chartW / 2 : padLeft + (chartW * i) / (rows.length - 1);
+
+    // Horizontal grid lines + Y-axis labels
+    ctx.font = '10px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const gridSteps = 3;
+    for (let s = 0; s <= gridSteps; s++) {
+      const val = minV + (span * s) / gridSteps;
+      const y = yFor(val);
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, y);
+      ctx.lineTo(padLeft + chartW, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = mutedCol;
+      const lbl = state.settings.hideBalance ? '•••' : formatCompact(val);
+      ctx.fillText(lbl, padLeft + chartW + 6, y);
+    }
+
+    // Zero baseline if chart crosses negative
+    if (minV < 0 && maxV > 0) {
+      const zy = yFor(0);
+      ctx.strokeStyle = mutedCol;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, zy);
+      ctx.lineTo(padLeft + chartW, zy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Area gradient under balance line
+    const grad = ctx.createLinearGradient(0, padTop, 0, padTop + chartH);
+    grad.addColorStop(0, 'rgba(37, 99, 235, 0.24)');
+    grad.addColorStop(1, 'rgba(37, 99, 235, 0.01)');
+
+    ctx.beginPath();
+    rows.forEach((r, i) => {
+      const x = xFor(i);
+      const y = yFor(r.endingBalance);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(xFor(rows.length - 1), padTop + chartH);
+    ctx.lineTo(xFor(0), padTop + chartH);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Balance line
+    ctx.beginPath();
+    rows.forEach((r, i) => {
+      const x = xFor(i);
+      const y = yFor(r.endingBalance);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = primaryCol;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Dots & X-axis labels
+    const labelEvery = rows.length > 6 ? 2 : 1;
+    ctx.font = '10px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+
+    const metaPoints = [];
+    rows.forEach((r, i) => {
+      const x = xFor(i);
+      const y = yFor(r.endingBalance);
+      const isSelected = r.monthKey === ui.repMonth;
+      metaPoints.push({ x, y, monthKey: r.monthKey });
+
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(x, y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(x, y, isSelected ? 4.4 : 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = primaryCol;
+      ctx.fill();
+      ctx.strokeStyle = surfaceCol;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      if (i % labelEvery === 0 || i === rows.length - 1 || isSelected) {
+        ctx.fillStyle = isSelected ? primaryCol : mutedCol;
+        ctx.fillText(r.shortLabel, x, padTop + chartH + 8);
+      }
+    });
+
+    canvas._recapMeta = { points: metaPoints };
+  }
+
+  function renderMonthlyRecap() {
+    const tbody = $('rep-recap-tbody');
+    const tfoot = $('rep-recap-tfoot');
+    if (!tbody || !tfoot) return;
+
+    const btn6 = $('rep-range-6');
+    const btn12 = $('rep-range-12');
+    if (btn6) btn6.classList.toggle('active', ui.repRange !== 12);
+    if (btn12) btn12.classList.toggle('active', ui.repRange === 12);
+
+    const recap = computeMonthlyRecap(ui.repMonth, ui.repRange, ui.selectedWalletId);
+    const activeRow = recap.rows[recap.rows.length - 1];
+
+    const endLabel = $('rep-end-label');
+    if (endLabel && activeRow) endLabel.textContent = `Saldo akhir ${activeRow.fullLabel}`;
+    const endBal = $('rep-end-balance');
+    if (endBal && activeRow) {
+      endBal.textContent = formatRupiah(activeRow.endingBalance, { forceHide: true });
+      endBal.className = `recap-kpi-val ${activeRow.endingBalance < 0 ? 'text-expense' : ''}`;
+    }
+    const deltaEl = $('rep-end-delta');
+    if (deltaEl && activeRow) {
+      const d = activeRow.balanceDiff;
+      const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'neutral';
+      deltaEl.className = `recap-delta-pill ${cls}`;
+      deltaEl.textContent = state.settings.hideBalance
+        ? '•••'
+        : `${d > 0 ? '▲ +' : d < 0 ? '▼ ' : ''}${formatCompact(d)} vs bln lalu`;
+    }
+
+    const fmtNum = (val, signed = false) => {
+      if (state.settings.hideBalance) return '•••';
+      if (val === 0) return '0';
+      return formatCompact(val, signed);
+    };
+
+    const rowsDesc = [...recap.rows].reverse();
+    tbody.innerHTML = rowsDesc.map(r => {
+      const diffCls = r.balanceDiff > 0 ? 'text-income' : r.balanceDiff < 0 ? 'text-expense' : 'text-muted';
+      const balCls = r.endingBalance < 0 ? 'text-expense' : '';
+      return `
+        <tr class="${r.monthKey === ui.repMonth ? 'active' : ''}" data-recap-month="${escapeHtml(r.monthKey)}">
+          <td class="fw-semibold">${escapeHtml(r.label)}</td>
+          <td class="num text-income">${fmtNum(r.income)}</td>
+          <td class="num text-expense">${fmtNum(r.expense)}</td>
+          <td class="num fw-bold ${diffCls}">
+            ${r.balanceDiff > 0 && !state.settings.hideBalance ? '+' : ''}${fmtNum(r.balanceDiff)}
+            ${r.transferDelta !== 0 && !state.settings.hideBalance ? `<span class="recap-sub-trf">trf ${r.transferDelta > 0 ? '+' : ''}${formatCompact(r.transferDelta)}</span>` : ''}
+          </td>
+          <td class="num fw-bold ${balCls}">${state.settings.hideBalance ? '•••' : formatCompact(r.endingBalance)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-recap-month]').forEach(tr => {
+      tr.addEventListener('click', () => {
+        ui.repMonth = tr.dataset.recapMonth;
+        renderReportsPage();
+      });
+    });
+
+    const totDiffCls = recap.totalDiff > 0 ? 'text-income' : recap.totalDiff < 0 ? 'text-expense' : '';
+    tfoot.innerHTML = `
+      <tr>
+        <td>Total</td>
+        <td class="num text-income">${fmtNum(recap.totalIncome)}</td>
+        <td class="num text-expense">${fmtNum(recap.totalExpense)}</td>
+        <td class="num ${totDiffCls}">${recap.totalDiff > 0 && !state.settings.hideBalance ? '+' : ''}${fmtNum(recap.totalDiff)}</td>
+        <td class="num ${recap.finalBalance < 0 ? 'text-expense' : ''}">${state.settings.hideBalance ? '•••' : formatCompact(recap.finalBalance)}</td>
+      </tr>
+    `;
+
+    requestAnimationFrame(() => drawBalanceHistoryChart(recap.rows));
+  }
+
+  function exportRecapCsv() {
+    const recap = computeMonthlyRecap(ui.repMonth, ui.repRange, ui.selectedWalletId);
+    const header = ['Bulan', 'Saldo Awal', 'Pemasukan', 'Pengeluaran', 'Transfer Bersih', 'Selisih', 'Saldo Akhir'];
+    const lines = [header.join(',')];
+    recap.rows.forEach(r => {
+      lines.push([
+        r.fullLabel,
+        r.startBalance,
+        r.income,
+        r.expense,
+        r.transferDelta,
+        r.balanceDiff,
+        r.endingBalance
+      ].map(csvCell).join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dompetku-rekap-bulanan-${ui.repRange}bln-${ui.repMonth}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`Rekap ${ui.repRange} bulan berhasil diunduh`);
   }
 
   function renderCategoryList(containerId, items, type) {
@@ -2013,6 +2335,7 @@
     $('rep-tab-inc').classList.toggle('active', ui.repMetric === 'INCOME');
 
     requestAnimationFrame(drawSixMonthBars);
+    renderMonthlyRecap();
 
     const catData = computeCategoryTotals(ui.repMonth, ui.repMetric, ui.selectedWalletId);
     $('rep-donut-label').textContent = ui.repMetric === 'EXPENSE' ? 'Total Keluar' : 'Total Masuk';
@@ -2430,13 +2753,13 @@
         <div>
           <label class="form-label">Ikon</label>
           <div class="emoji-grid">
-            ${GOAL_EMOJIS.map(em => `<button type="button" class="emoji-pick ${draft.icon === em ? 'active' : ''}" data-gemoji="${em}">${em}</button>`).join('')}
+            ${GOAL_EMOJIS.map(em => `<button type="button" class="emoji-swatch ${draft.icon === em ? 'active' : ''}" data-gemoji="${em}">${em}</button>`).join('')}
           </div>
         </div>
         <div>
           <label class="form-label">Warna</label>
-          <div class="swatch-row">
-            ${CAT_COLORS.slice(0, 8).map(c => `<button type="button" class="swatch ${draft.color === c ? 'active' : ''}" style="background:${c};" data-gcol="${c}"></button>`).join('')}
+          <div class="cat-color-grid">
+            ${CAT_COLORS.slice(0, 8).map(c => `<button type="button" class="color-swatch ${draft.color === c ? 'active' : ''}" style="background:${c};" data-gcol="${c}" aria-label="Pilih warna"></button>`).join('')}
           </div>
         </div>
         <button class="btn-primary btn-block" id="gf-save">${editing ? 'Simpan Perubahan' : 'Buat Target'}</button>
@@ -3494,6 +3817,26 @@
     $('rep-next-month').addEventListener('click', () => { ui.repMonth = shiftMonth(ui.repMonth, 1); renderReportsPage(); });
     $('rep-tab-exp').addEventListener('click', () => { ui.repMetric = 'EXPENSE'; renderReportsPage(); });
     $('rep-tab-inc').addEventListener('click', () => { ui.repMetric = 'INCOME'; renderReportsPage(); });
+    $('rep-range-6').addEventListener('click', () => { ui.repRange = 6; renderMonthlyRecap(); });
+    $('rep-range-12').addEventListener('click', () => { ui.repRange = 12; renderMonthlyRecap(); });
+    $('btn-export-recap-csv').addEventListener('click', () => exportRecapCsv());
+    $('balance-history-canvas').addEventListener('click', e => {
+      const canvas = $('balance-history-canvas');
+      const meta = canvas?._recapMeta;
+      if (!meta?.points?.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      let nearest = meta.points[0];
+      let bestDist = Math.abs(clickX - nearest.x);
+      for (const pt of meta.points) {
+        const dist = Math.abs(clickX - pt.x);
+        if (dist < bestDist) { bestDist = dist; nearest = pt; }
+      }
+      if (nearest?.monthKey && nearest.monthKey !== ui.repMonth) {
+        ui.repMonth = nearest.monthKey;
+        renderReportsPage();
+      }
+    });
 
     // Fullscreen Transaction Modal
     $('tx-modal-close').addEventListener('click', () => closeTxModal(false));
@@ -3636,7 +3979,10 @@
     // Redraw responsive canvases on resize
     window.addEventListener('resize', () => {
       if (ui.route === 'overview' && ui.ovChartPage === 0) drawTrendChart();
-      if (ui.route === 'reports') drawSixMonthBars();
+      if (ui.route === 'reports') {
+        drawSixMonthBars();
+        drawBalanceHistoryChart();
+      }
     });
 
     // PWA install events

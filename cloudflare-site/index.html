@@ -523,6 +523,59 @@
           </div>
         </div>
 
+        <!-- Rekap Laporan Tiap Bulan (Saldo Akhir + Grafik + Tabel Selisih) -->
+        <div class="card card-pad" id="rep-recap-card">
+          <div class="recap-head">
+            <div>
+              <div class="font-display fw-bold" style="font-size:15px;">Rekap Saldo Akhir Bulan</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:1px;">Riwayat saldo &amp; selisih tiap bulan</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="recap-range-toggle">
+                <button type="button" class="recap-range-btn active" id="rep-range-6">6 Bln</button>
+                <button type="button" class="recap-range-btn" id="rep-range-12">12 Bln</button>
+              </div>
+              <button type="button" class="icon-btn text-primary" id="btn-export-recap-csv" aria-label="Ekspor CSV rekap bulanan" title="Ekspor CSV">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="recap-kpi-row">
+            <div>
+              <div class="recap-kpi-lbl" id="rep-end-label">Saldo akhir bulan</div>
+              <div class="recap-kpi-val" id="rep-end-balance">Rp 0</div>
+            </div>
+            <span class="recap-delta-pill neutral" id="rep-end-delta">±Rp 0</span>
+          </div>
+
+          <div class="recap-chart-wrap">
+            <canvas id="balance-history-canvas" style="width:100%;height:100%;display:block;"></canvas>
+          </div>
+          <div class="chart-legend" style="margin-top:6px;margin-bottom:12px;">
+            <span class="legend-item"><i class="legend-dot" style="background:var(--primary);"></i>Saldo akhir bulan</span>
+          </div>
+
+          <div class="recap-table-wrap">
+            <table class="recap-table" aria-label="Tabel rekap saldo akhir bulanan">
+              <thead>
+                <tr>
+                  <th>Bulan</th>
+                  <th class="num">Masuk</th>
+                  <th class="num">Keluar</th>
+                  <th class="num">Selisih</th>
+                  <th class="num">Saldo Akhir</th>
+                </tr>
+              </thead>
+              <tbody id="rep-recap-tbody"></tbody>
+              <tfoot id="rep-recap-tfoot"></tfoot>
+            </table>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center;">
+            Ketuk baris bulan atau titik grafik untuk melihat detail bulan tersebut
+          </div>
+        </div>
+
         <div class="card card-pad">
           <div class="seg-tabs" style="margin:0 0 14px;">
             <button class="seg-tab active" id="rep-tab-exp">Pengeluaran</button>
