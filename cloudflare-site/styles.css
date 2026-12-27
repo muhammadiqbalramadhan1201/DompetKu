@@ -1744,4 +1744,176 @@ button {
   margin-top: 1px;
 }
 
+/* Overview All-Wallets Mini Card Grid */
+.ov-wallets-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--on-primary-soft);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+}
+.ov-wallet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  padding: 0 16px 6px;
+}
+.ov-wcard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 14px;
+  min-height: 116px;
+  color: #FFFFFF;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.32);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.ov-wcard:active {
+  transform: scale(0.965);
+}
+.ov-wcard::before {
+  content: '';
+  position: absolute;
+  top: -28px;
+  right: -22px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 72%);
+  pointer-events: none;
+}
+.ov-wcard::after {
+  content: '';
+  position: absolute;
+  bottom: -34px;
+  left: -24px;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+.ov-wcard.wide {
+  grid-column: span 2;
+  min-height: 102px;
+  padding: 15px 16px;
+}
+.ov-wcard.is-excluded {
+  opacity: 0.88;
+}
+.ov-wcard-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ov-wcard-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.ov-wcard-type {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.96);
+  white-space: nowrap;
+}
+.ov-wcard-bottom {
+  position: relative;
+  z-index: 1;
+}
+.ov-wcard-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ov-wcard-bal {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-top: 2px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ov-wcard.wide .ov-wcard-bal {
+  font-size: 19px;
+}
+.ov-wcard-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+.ov-wcard-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+.ov-wcard-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+}
+.ov-wcard-pct {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ov-wcard-flag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.26);
+  color: #FFFFFF;
+}
+.ov-wcard-setup {
+  grid-column: span 2;
+  margin-top: 2px;
+}
+.ov-wcard-setup .btn-outline {
+  background: var(--surface);
+  border-style: dashed;
+  border-color: var(--primary);
+  color: var(--primary);
+  min-height: 44px;
+  font-size: 13px;
+}
+
 .hidden { display: none !important; }

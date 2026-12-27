@@ -1605,25 +1605,74 @@
     const qaRecBadge = $('qa-recurring-badge');
     if (qaRecBadge) qaRecBadge.classList.toggle('hidden', dueRecs.length === 0);
 
-    // Wallets list (up to 3)
+    // Show ALL wallets as attractive mini bank cards (no minimizing/truncation)
+    const shadeHex = (hex, pct) => {
+      const m = String(hex || '').replace('#', '').match(/^([0-9a-f]{6})$/i);
+      if (!m) return '#1E3A8A';
+      const num = parseInt(m[1], 16);
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      const f = 1 + pct / 100;
+      const r = clamp(((num >> 16) & 255) * f);
+      const g = clamp(((num >> 8) & 255) * f);
+      const b = clamp((num & 255) * f);
+      return `rgb(${r}, ${g}, ${b})`;
+    };
+
+    const walletsCountEl = $('ov-wallets-count');
+    if (walletsCountEl) walletsCountEl.textContent = `${state.wallets.length}`;
+
     const walletsEl = $('ov-wallets-list');
-    const shown = state.wallets.slice(0, 3);
-    let html = shown.map((w, idx) => `
-      ${idx > 0 ? '<div class="divider divider-inset"></div>' : ''}
-      <button class="list-row" data-open-wallet="${escapeHtml(w.id)}">
-        <div class="wallet-avatar"><div class="wallet-avatar-inner" style="background:${escapeHtml(w.color)}">${getWalletGlyph(w.icon)}</div></div>
-        <div class="list-row-main">
-          <div class="list-row-title">${escapeHtml(w.name)}</div>
-          <div class="list-row-sub">${getWalletTypeLabel(w.type)}${w.includeInTotal === false ? ' • Di luar total' : ''}</div>
-        </div>
-        <div class="list-row-val ${(balances[w.id] || 0) < 0 ? 'text-expense' : ''}">${formatRupiah(balances[w.id] || 0, { forceHide: true })}</div>
-      </button>
-    `).join('');
+    const totalPositive = state.wallets
+      .filter(w => w.includeInTotal !== false)
+      .reduce((s, w) => s + Math.max(0, balances[w.id] || 0), 0);
+    const isOdd = state.wallets.length % 2 === 1;
+
+    let html = state.wallets.map((w, idx) => {
+      const bal = balances[w.id] || 0;
+      const baseColor = /^#[0-9a-f]{6}$/i.test(w.color || '') ? w.color : '#2563EB';
+      const darkColor = shadeHex(baseColor, -28);
+      const isWide = isOdd && idx === state.wallets.length - 1;
+      const excluded = w.includeInTotal === false;
+      const pct = (!excluded && totalPositive > 0 && bal > 0)
+        ? Math.min(100, Math.round((bal / totalPositive) * 100))
+        : null;
+
+      let metaHtml = '';
+      if (bal < 0) {
+        metaHtml = `<div class="ov-wcard-meta"><span class="ov-wcard-flag">Saldo minus</span></div>`;
+      } else if (excluded) {
+        metaHtml = `<div class="ov-wcard-meta"><span class="ov-wcard-flag">Di luar total</span></div>`;
+      } else if (pct !== null) {
+        metaHtml = `
+          <div class="ov-wcard-meta">
+            <div class="ov-wcard-track"><div class="ov-wcard-fill" style="width:${pct}%;"></div></div>
+            <span class="ov-wcard-pct">${pct}%</span>
+          </div>
+        `;
+      }
+
+      return `
+        <button class="ov-wcard ${isWide ? 'wide' : ''} ${excluded ? 'is-excluded' : ''}"
+          style="background:linear-gradient(135deg, ${escapeHtml(baseColor)} 0%, ${darkColor} 100%);"
+          data-open-wallet="${escapeHtml(w.id)}"
+          aria-label="Dompet ${escapeHtml(w.name)}">
+          <div class="ov-wcard-top">
+            <span class="ov-wcard-icon">${getWalletGlyph(w.icon)}</span>
+            <span class="ov-wcard-type">${escapeHtml(getWalletTypeLabel(w.type))}</span>
+          </div>
+          <div class="ov-wcard-bottom">
+            <div class="ov-wcard-name">${escapeHtml(w.name)}</div>
+            <div class="ov-wcard-bal">${formatRupiah(bal, { forceHide: true })}</div>
+            ${metaHtml}
+          </div>
+        </button>
+      `;
+    }).join('');
 
     if (state.wallets.length <= 1) {
       html += `
-        <div style="padding:4px 16px 14px;">
-          <button id="btn-setup-3-wallets" class="btn-outline btn-block" style="min-height:42px;font-size:13px;">
+        <div class="ov-wcard-setup">
+          <button id="btn-setup-3-wallets" class="btn-outline btn-block">
             + Siapkan 3 Dompet (Tunai, BCA, GoPay)
           </button>
         </div>

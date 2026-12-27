@@ -110,15 +110,15 @@
           <button id="btn-pwa-dismiss" class="pwa-dismiss-btn" aria-label="Tutup banner">×</button>
         </div>
 
-        <!-- Dompet Saya Card -->
-        <div class="card">
-          <div class="card-head-row">
-            <span class="card-title">Dompet Saya</span>
-            <button class="link-btn" id="btn-see-all-wallets">Lihat semua</button>
-          </div>
-          <div class="divider" style="margin:0 16px;"></div>
-          <div id="ov-wallets-list"></div>
+        <!-- Dompet Saya Showcase (all wallets, mini card grid) -->
+        <div class="section-header" style="margin-top:6px;">
+          <span style="display:inline-flex;align-items:center;gap:8px;">
+            Dompet Saya
+            <span class="ov-wallets-pill" id="ov-wallets-count">0</span>
+          </span>
+          <button class="link-btn" id="btn-see-all-wallets">Kelola</button>
         </div>
+        <div id="ov-wallets-list" class="ov-wallet-grid"></div>
 
         <!-- Analisis Bulan Ini -->
         <div class="section-header">
