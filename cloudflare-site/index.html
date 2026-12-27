@@ -226,7 +226,8 @@
               <div id="pwa-status-text" style="font-size:12px;color:var(--muted);margin-top:2px;">Pasang di layar utama seperti aplikasi asli</div>
             </div>
           </div>
-          <button id="btn-account-install-pwa" class="btn-primary btn-block" style="margin-top:14px;">
+          <div id="offline-status-pill" class="offline-pill">⏳ Menyiapkan mode offline...</div>
+          <button id="btn-account-install-pwa" class="btn-primary btn-block" style="margin-top:12px;">
             Pasang ke Layar Utama
           </button>
         </div>
@@ -237,6 +238,15 @@
             <div class="list-row-main">
               <div class="list-row-title">Kelola Dompet</div>
               <div class="list-row-sub" id="acc-wallets-count">0 dompet aktif</div>
+            </div>
+            <span class="text-muted">›</span>
+          </button>
+          <div class="divider divider-inset"></div>
+          <button class="list-row" id="acc-open-categories">
+            <div class="cat-badge sm" style="background:#FF9800;">🏷️</div>
+            <div class="list-row-main">
+              <div class="list-row-title">Kelola Kategori</div>
+              <div class="list-row-sub" id="acc-categories-count">0 kategori</div>
             </div>
             <span class="text-muted">›</span>
           </button>
@@ -318,6 +328,29 @@
         <div id="wallets-manage-list"></div>
         <div style="padding:10px 16px 24px;">
           <button id="btn-add-wallet-bottom" class="btn-primary btn-block">+ Tambah Dompet Baru</button>
+        </div>
+      </section>
+
+      <!-- SUB-PAGE: KELOLA KATEGORI -->
+      <section id="page-categories" class="page">
+        <div class="sub-topbar">
+          <button class="icon-btn" id="categories-back" aria-label="Kembali">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2>Kelola Kategori</h2>
+          <button class="icon-btn text-primary" id="btn-add-category-top" aria-label="Tambah kategori">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div style="padding:10px 16px 4px;">
+          <div class="seg-tabs" style="margin:0;">
+            <button class="seg-tab active" id="cat-tab-exp">Pengeluaran</button>
+            <button class="seg-tab" id="cat-tab-inc">Pemasukan</button>
+          </div>
+        </div>
+        <div id="categories-manage-list" style="margin-top:10px;"></div>
+        <div style="padding:10px 16px 24px;">
+          <button id="btn-add-category-bottom" class="btn-primary btn-block">+ Tambah Kategori Baru</button>
         </div>
       </section>
 
@@ -457,6 +490,23 @@
           <button class="icon-btn text-primary" id="tx-day-next" aria-label="Hari berikutnya">›</button>
         </div>
 
+        <div id="tx-photo-section" class="tx-photo-row">
+          <input type="file" id="tx-photo-input" accept="image/*" class="hidden" />
+          <input type="file" id="tx-photo-cam-input" accept="image/*" capture="environment" class="hidden" />
+          <div id="tx-photo-actions" class="tx-photo-actions">
+            <button type="button" id="btn-tx-photo-cam" class="photo-chip-btn">📷 Kamera</button>
+            <button type="button" id="btn-tx-photo-pick" class="photo-chip-btn">🖼️ Galeri Struk</button>
+          </div>
+          <div id="tx-photo-preview-wrap" class="tx-photo-preview-wrap hidden">
+            <img id="tx-photo-preview-img" class="tx-photo-thumb" alt="Foto bukti transaksi" />
+            <div style="flex:1;min-width:0;">
+              <div class="font-display fw-bold" style="font-size:13px;">Foto bukti terlampir</div>
+              <div style="font-size:11px;color:var(--muted);">Ketuk foto untuk memperbesar</div>
+            </div>
+            <button type="button" id="btn-tx-photo-remove" class="icon-btn text-expense" aria-label="Hapus foto">×</button>
+          </div>
+        </div>
+
         <div id="tx-form-error" class="text-expense hidden" style="font-size:12px;padding:0 8px;"></div>
       </div>
 
@@ -511,6 +561,12 @@
       </div>
       <div id="sheet-body" class="sheet-body"></div>
     </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX -->
+  <div id="photo-lightbox" class="photo-lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau foto transaksi">
+    <button id="photo-lightbox-close" class="photo-lightbox-close" aria-label="Tutup foto">×</button>
+    <img id="photo-lightbox-img" alt="Foto bukti transaksi" />
   </div>
 
   <div id="toast" class="toast"></div>

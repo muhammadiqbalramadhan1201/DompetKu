@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dompetku-pwa-v3';
+const CACHE_NAME = 'dompetku-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -12,7 +12,9 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -24,35 +26,63 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function fetchWithTimeout(req, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    fetch(req)
+      .then((res) => { clearTimeout(timer); resolve(res); })
+      .catch((err) => { clearTimeout(timer); reject(err); });
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) {
-    event.respondWith(fetch(req).catch(() => caches.match(req)));
-    return;
-  }
 
-  // Network-first for HTML navigation so updates land quickly while remaining offline-ready
-  if (req.mode === 'navigate') {
+  // External assets (e.g., Google Fonts): cache opportunistically, fail silently offline
+  if (url.origin !== self.location.origin) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html'))
+      caches.match(req).then((cached) => {
+        const net = fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => cached || new Response('', { status: 504, statusText: 'Offline' }));
+        return cached || net;
+      })
     );
     return;
   }
 
-  // Stale-while-revalidate for static assets
+  // HTML navigation: try network briefly (2.5s), then fall back immediately to cached index.html
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetchWithTimeout(req, 2500)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+            return res;
+          }
+          return caches.match('./index.html', { ignoreSearch: true }).then((c) => c || res);
+        })
+        .catch(() =>
+          caches.match('./index.html', { ignoreSearch: true })
+            .then((c) => c || caches.match('./', { ignoreSearch: true }))
+        )
+    );
+    return;
+  }
+
+  // Same-origin static assets: cache-first for instant offline launch, refresh in background
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       const network = fetch(req)
         .then((res) => {
           if (res && res.ok) {
