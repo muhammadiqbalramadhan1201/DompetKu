@@ -31,19 +31,21 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Restore debug keystore for Firebase Google Sign-In
+      - name: Prepare signing keystore (preserves Firebase SHA-1)
         env:
           SECRET_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
+          SRC_KS="$RUNNER_TEMP/src-debug.keystore"
+          UPLOAD_KS="$RUNNER_TEMP/ci-upload.jks"
           if [ -n "$SECRET_KEYSTORE_B64" ]; then
-            echo "$SECRET_KEYSTORE_B64" | base64 -d > debug.keystore
-            echo "Restored debug.keystore from GitHub secret."
+            echo "$SECRET_KEYSTORE_B64" | base64 -d > "$SRC_KS"
+            echo "Restored keystore from DEBUG_KEYSTORE_BASE64 secret."
           elif [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-            echo "Restored debug.keystore from repository debug.keystore.base64."
+            base64 -d debug.keystore.base64 > "$SRC_KS"
+            echo "Restored keystore from repository debug.keystore.base64."
           else
             keytool -genkeypair -v \
-              -keystore debug.keystore \
+              -keystore "$SRC_KS" \
               -storepass android \
               -alias androiddebugkey \
               -keypass android \
@@ -51,25 +53,45 @@ jobs:
               -keysize 2048 \
               -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
-            echo "Generated CI fallback debug.keystore (register its SHA-1 in Firebase Console)."
+            echo "Generated CI fallback keystore (register SHA-1 below in Firebase Console)."
           fi
-          SHA1=$(keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | awk '/SHA1:/{print $2; exit}')
-          SHA256=$(keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android | awk '/SHA256:/{print $2; exit}')
+
+          # Re-wrap the exact same private key under alias "upload" for release signingConfig
+          keytool -importkeystore -noprompt \
+            -srckeystore "$SRC_KS" \
+            -srcstorepass android \
+            -srcalias androiddebugkey \
+            -srckeypass android \
+            -destkeystore "$UPLOAD_KS" \
+            -deststorepass android \
+            -destalias upload \
+            -destkeypass android
+
+          SHA1=$(keytool -list -v -keystore "$UPLOAD_KS" -alias upload -storepass android -keypass android | awk '/SHA1:/{print $2; exit}')
+          SHA256=$(keytool -list -v -keystore "$UPLOAD_KS" -alias upload -storepass android -keypass android | awk '/SHA256:/{print $2; exit}')
+          echo "KEYSTORE_PATH=$UPLOAD_KS" >> "$GITHUB_ENV"
           echo "### Signing Keystore Fingerprints" >> "$GITHUB_STEP_SUMMARY"
           echo "- **SHA-1**: \`$SHA1\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **SHA-256**: \`$SHA256\`" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Build Debug APK
+      - name: Build Shrunk Release APK (R8 ~5 MB)
+        env:
+          STORE_PASSWORD: android
+          KEY_PASSWORD: android
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
           mkdir -p release-assets
-          cp app/build/outputs/apk/debug/app-debug.apk release-assets/DompetKu.apk
+          cp app/build/outputs/apk/release/app-release.apk release-assets/DompetKu.apk
           APK_BYTES=$(stat -c%s release-assets/DompetKu.apk)
           APK_MB=$(awk "BEGIN { printf \"%.1f MB\", $APK_BYTES / 1048576 }")
           echo "APK_BYTES=$APK_BYTES" >> "$GITHUB_ENV"
           echo "APK_SIZE=$APK_MB" >> "$GITHUB_ENV"
-          echo "Built DompetKu.apk ($APK_MB)"
+          echo "Built DompetKu.apk ($APK_MB / $APK_BYTES bytes)"
+          if [ "$APK_BYTES" -gt 25165824 ]; then
+            echo "::error::APK size ($APK_MB) exceeds Cloudflare Pages 25 MiB per-file limit!"
+            exit 1
+          fi
 
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
@@ -78,7 +100,7 @@ jobs:
           path: release-assets/DompetKu.apk
           retention-days: 30
 
-      - name: Publish latest APK to GitHub Releases
+      - name: Publish latest APK to GitHub Releases (backup)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -89,27 +111,21 @@ jobs:
           files: release-assets/DompetKu.apk
           make_latest: true
 
-      - name: Prepare Cloudflare Pages install site
+      - name: Prepare Cloudflare Pages bundle (with direct APK)
         run: |
           mkdir -p cloudflare-dist
           cp cloudflare-site/icon.png cloudflare-dist/icon.png
           cp cloudflare-site/index.html cloudflare-dist/index.html
-
-          # Cloudflare Pages single-file limit is 25 MiB; host APK directly if <= 24 MiB,
-          # otherwise link straight to the permanent GitHub Releases download URL.
-          if [ "$APK_BYTES" -le 25165824 ]; then
-            cp release-assets/DompetKu.apk cloudflare-dist/DompetKu.apk
-            DOWNLOAD_URL="./DompetKu.apk"
-          else
-            DOWNLOAD_URL="https://github.com/${{ github.repository }}/releases/latest/download/DompetKu.apk"
-          fi
+          cp cloudflare-site/_headers cloudflare-dist/_headers
+          cp release-assets/DompetKu.apk cloudflare-dist/DompetKu.apk
 
           BUILD_DATE=$(date -u +"%d %b %Y")
           APP_VERSION="v1.0 (${GITHUB_RUN_NUMBER})"
-          sed -i "s|__APK_DOWNLOAD_URL__|${DOWNLOAD_URL}|g" cloudflare-dist/index.html
+          sed -i "s|__APK_DOWNLOAD_URL__|./DompetKu.apk|g" cloudflare-dist/index.html
           sed -i "s|__APK_SIZE__|${APK_SIZE}|g" cloudflare-dist/index.html
           sed -i "s|__BUILD_DATE__|${BUILD_DATE}|g" cloudflare-dist/index.html
           sed -i "s|__APP_VERSION__|${APP_VERSION}|g" cloudflare-dist/index.html
+          ls -lh cloudflare-dist/
 
       - name: Check Cloudflare secrets
         id: cf_check
@@ -122,7 +138,7 @@ jobs:
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "### Cloudflare Pages Belum Terhubung" >> "$GITHUB_STEP_SUMMARY"
-            echo "APK sudah tersedia di **GitHub Releases → latest**. Untuk deploy otomatis ke Cloudflare Pages, tambahkan secrets \`CLOUDFLARE_API_TOKEN\` dan \`CLOUDFLARE_ACCOUNT_ID\` di **Settings → Secrets and variables → Actions**." >> "$GITHUB_STEP_SUMMARY"
+            echo "Tambahkan secrets \`CLOUDFLARE_API_TOKEN\` dan \`CLOUDFLARE_ACCOUNT_ID\` di **Settings → Secrets and variables → Actions**." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Ensure Cloudflare Pages project exists
@@ -134,7 +150,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages project create ${{ vars.CLOUDFLARE_PROJECT_NAME || 'dompetku' }} --production-branch=${{ github.ref_name }}
 
-      - name: Deploy install page to Cloudflare Pages
+      - name: Deploy install page & APK directly to Cloudflare Pages
         if: steps.cf_check.outputs.enabled == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
