@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dompetku-pwa-v8';
+const CACHE_NAME = 'dompetku-pwa-v9';
 const APP_SHELL = [
   './',
   './index.html',

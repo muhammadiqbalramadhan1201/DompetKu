@@ -2043,21 +2043,21 @@
     const statusCol = totalRatio >= 1 ? 'var(--expense)' : totalRatio >= 0.8 ? 'var(--warning)' : 'var(--primary)';
 
     let html = `
-      <div class="card card-pad" style="margin-top:14px;">
-        <div style="font-size:12px;color:var(--muted);">Sisa Anggaran Bulan Ini</div>
-        <div class="font-display fw-bold ${totalRem < 0 ? 'text-expense' : ''}" style="font-size:26px;margin:4px 0 10px;">
+      <div class="card bg-summary-card">
+        <div style="font-size:11.5px;color:var(--muted);">Sisa Anggaran Bulan Ini</div>
+        <div class="font-display fw-bold ${totalRem < 0 ? 'text-expense' : ''}" style="font-size:22px;margin:2px 0 7px;">
           ${formatRupiah(totalRem, { forceHide: true })}
         </div>
-        <div class="progress-track lg"><div class="progress-fill" style="width:${Math.min(100, totalRatio * 100)}%;background:${statusCol};"></div></div>
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px;">
+        <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, totalRatio * 100)}%;background:${statusCol};"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:7px;">
           <span>Terpakai: <strong style="color:var(--text);">${formatRupiah(totalSpent, { forceHide: true })}</strong></span>
           <span>Batas: <strong style="color:var(--text);">${formatRupiah(totalLimit, { forceHide: true })}</strong></span>
         </div>
-        ${remDays > 0 ? `<div style="font-size:12px;color:var(--primary);margin-top:8px;font-weight:600;">Sisa ${remDays} hari • Ideal max ${formatRupiah(Math.max(0, totalRem) / remDays, { forceHide: true })}/hari</div>` : ''}
+        ${remDays > 0 ? `<div style="font-size:11px;color:var(--primary);margin-top:5px;font-weight:600;">Sisa ${remDays} hari • Ideal max ${formatRupiah(Math.max(0, totalRem) / remDays, { forceHide: true })}/hari</div>` : ''}
       </div>
-      <div style="padding:0 18px 8px;display:flex;justify-content:space-between;align-items:center;">
-        <span class="text-muted fw-semibold" style="font-size:13px;">Daftar Anggaran (${items.length})</span>
-        <button class="link-btn" id="btn-add-budget-inline">+ Tambah</button>
+      <div style="padding:0 18px 6px;display:flex;justify-content:space-between;align-items:center;">
+        <span class="text-muted fw-semibold" style="font-size:12px;">Daftar Anggaran (${items.length})</span>
+        <button class="link-btn" style="font-size:12.5px;" id="btn-add-budget-inline">+ Tambah</button>
       </div>
     `;
 
@@ -2071,19 +2071,19 @@
       const badgeCls = item.status === 'OVER' ? 'text-expense' : item.status === 'WARNING' ? 'text-warning' : 'text-primary';
 
       return `
-        <div class="card" style="margin-bottom:12px;">
-          <button class="list-row" style="align-items:flex-start;" data-edit-budget="${escapeHtml(item.budget.id)}">
+        <div class="card bg-card">
+          <button class="list-row" data-edit-budget="${escapeHtml(item.budget.id)}">
             <div class="cat-badge" style="background:${escapeHtml(cat.color)}">${cat.icon}</div>
             <div class="list-row-main">
               <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
                 <span class="list-row-title">${escapeHtml(cat.name)}</span>
-                <span class="font-display fw-bold" style="font-size:13px;">${Math.round(item.ratio * 100)}%</span>
+                <span class="font-display fw-bold" style="font-size:12px;">${Math.round(item.ratio * 100)}%</span>
               </div>
-              <div class="list-row-sub" style="margin-bottom:8px;">
+              <div class="list-row-sub">
                 ${w ? escapeHtml(w.name) : 'Semua Dompet'}${item.budget.repeatMonthly ? ' • Berulang' : ''}
               </div>
               <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, item.ratio * 100)}%;background:${barCol};"></div></div>
-              <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-top:4px;">
                 <span class="text-muted">${formatRupiah(item.spent, { forceHide: true })} / ${formatRupiah(item.limit, { forceHide: true })}</span>
                 <span class="fw-bold ${badgeCls}">${badgeLabel}</span>
               </div>
@@ -2246,15 +2246,15 @@
     const unpaidExp = items.filter(i => i.type !== 'INCOME' && i.lastLoggedMonth !== curKey).reduce((s, i) => s + (Number(i.amount) || 0), 0);
 
     let html = `
-      <div class="card card-pad" style="margin-top:4px;">
+      <div class="card rec-summary-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <div style="font-size:12px;color:var(--muted);">Tagihan rutin bulan ini</div>
-            <div class="font-display fw-bold" style="font-size:22px;margin-top:2px;">${formatRupiah(totalExp, { forceHide: true })}</div>
+            <div style="font-size:11px;color:var(--muted);">Tagihan rutin bulan ini</div>
+            <div class="font-display fw-bold" style="font-size:18px;margin-top:1px;">${formatRupiah(totalExp, { forceHide: true })}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:11px;color:var(--muted);">Belum dicatat</div>
-            <div class="font-display fw-bold ${unpaidExp > 0 ? 'text-expense' : 'text-income'}" style="font-size:16px;margin-top:2px;">${formatRupiah(unpaidExp, { forceHide: true })}</div>
+            <div style="font-size:10.5px;color:var(--muted);">Belum dicatat</div>
+            <div class="font-display fw-bold ${unpaidExp > 0 ? 'text-expense' : 'text-income'}" style="font-size:14.5px;margin-top:1px;">${formatRupiah(unpaidExp, { forceHide: true })}</div>
           </div>
         </div>
       </div>
@@ -2274,26 +2274,26 @@
       const stCls = st === 'paid' ? 'paid' : st === 'overdue' ? 'overdue' : st === 'due' ? 'due' : '';
 
       return `
-        <div class="card card-pad" style="margin-bottom:12px;">
-          <div style="display:flex;align-items:center;gap:12px;">
+        <div class="rec-card">
+          <div class="rec-card-top">
             <div class="cat-badge" style="background:${escapeHtml(cat.color)};">${escapeHtml(cat.icon)}</div>
             <div style="flex:1;min-width:0;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <div class="font-display fw-bold" style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
-                <div class="font-display fw-bold ${item.type === 'INCOME' ? 'text-income' : 'text-expense'}" style="font-size:14.5px;white-space:nowrap;">${item.type === 'INCOME' ? '+' : '-'}${formatRupiah(item.amount, { forceHide: true })}</div>
+                <div class="font-display fw-bold" style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
+                <div class="font-display fw-bold ${item.type === 'INCOME' ? 'text-income' : 'text-expense'}" style="font-size:13px;white-space:nowrap;">${item.type === 'INCOME' ? '+' : '-'}${formatRupiah(item.amount, { forceHide: true })}</div>
               </div>
-              <div style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
-                <span class="status-pill ${stCls}" style="${stCls ? '' : 'background:var(--surface-variant);color:var(--muted);'}">${escapeHtml(stLabel)}</span>
-                ${w ? `<span style="font-size:11.5px;color:var(--muted);">${escapeHtml(w.name)}</span>` : ''}
+              <div style="display:flex;align-items:center;gap:6px;margin-top:2px;flex-wrap:wrap;">
+                <span class="status-pill ${stCls}" style="padding:2px 7px;font-size:10px;${stCls ? '' : 'background:var(--surface-variant);color:var(--muted);'}">${escapeHtml(stLabel)}</span>
+                ${w ? `<span style="font-size:10.5px;color:var(--muted);">${escapeHtml(w.name)}</span>` : ''}
               </div>
             </div>
           </div>
-          <div class="goal-actions">
+          <div class="rec-actions">
             ${st === 'paid'
-              ? `<button class="btn-outline" style="flex:1;min-height:40px;font-size:12.5px;" data-rec-undo="${escapeHtml(item.id)}">Tandai Belum Dicatat</button>`
-              : `<button class="btn-soft-blue" style="flex:1;" data-rec-log="${escapeHtml(item.id)}">✓ Catat Sekarang</button>`
+              ? `<button class="rec-btn-undo" data-rec-undo="${escapeHtml(item.id)}">Tandai Belum Dicatat</button>`
+              : `<button class="rec-btn-log" data-rec-log="${escapeHtml(item.id)}">✓ Catat Sekarang</button>`
             }
-            <button class="btn-outline" style="min-height:40px;padding:0 16px;" data-rec-edit="${escapeHtml(item.id)}">Edit</button>
+            <button class="rec-btn-edit" data-rec-edit="${escapeHtml(item.id)}">Edit</button>
           </div>
         </div>
       `;
