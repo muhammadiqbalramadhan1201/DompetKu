@@ -1,0 +1,27 @@
+{
+  "name": "DompetKu — Keuangan Pribadi",
+  "short_name": "DompetKu",
+  "description": "Aplikasi web pencatat keuangan pribadi dengan banyak dompet, transaksi harian, kalkulator bawaan, laporan tren, dan anggaran bulanan.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6F5",
+  "theme_color": "#1AAE64",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

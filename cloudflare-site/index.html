@@ -2,233 +2,517 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DompetKu — Pasang Aplikasi Keuangan</title>
-  <link rel="icon" type="image/png" href="./icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1AAE64" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DompetKu" />
+  <title>DompetKu — Keuangan Pribadi</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #F4F6F5;
-      --surface: #FFFFFF;
-      --surface-muted: #EDF1EF;
-      --text: #182220;
-      --muted: #6B7572;
-      --primary: #1AAE64;
-      --primary-dark: #128C4F;
-      --primary-soft: #DDF5E7;
-      --border: #E1E7E4;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0F1512;
-        --surface: #18211D;
-        --surface-muted: #212C27;
-        --text: #ECF2EE;
-        --muted: #9FB0A8;
-        --primary: #2ED17A;
-        --primary-dark: #1AAE64;
-        --primary-soft: #103A24;
-        --border: #2D3A34;
-      }
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 24px 16px 40px;
-    }
-    .container {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      padding: 32px 24px 28px;
-      text-align: center;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
-    }
-    .icon {
-      width: 88px;
-      height: 88px;
-      border-radius: 22px;
-      box-shadow: 0 10px 24px rgba(26, 174, 100, 0.28);
-      margin-bottom: 16px;
-    }
-    h1 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      margin-bottom: 6px;
-    }
-    .badge {
-      display: inline-block;
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-    @media (prefers-color-scheme: dark) {
-      .badge { color: var(--primary); }
-    }
-    .desc {
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
-    .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      padding: 16px 20px;
-      border-radius: 999px;
-      background: var(--primary);
-      color: #FFFFFF;
-      text-decoration: none;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      transition: transform 0.15s ease, background 0.15s ease;
-      box-shadow: 0 8px 20px rgba(26, 174, 100, 0.30);
-    }
-    .btn:active { transform: scale(0.98); background: var(--primary-dark); }
-    .meta {
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
-    }
-    .card h2 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-    .step {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      margin-bottom: 12px;
-      font-size: 14px;
-      line-height: 1.45;
-      color: var(--muted);
-    }
-    .step:last-child { margin-bottom: 0; }
-    .step-num {
-      flex-shrink: 0;
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 700;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    @media (prefers-color-scheme: dark) {
-      .step-num { color: var(--primary); }
-    }
-    .step strong { color: var(--text); }
-    .features {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .feat {
-      background: var(--surface-muted);
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .feat span {
-      display: block;
-      font-weight: 400;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    footer {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <main class="container">
-    <section class="hero">
-      <img src="./icon.png" alt="Logo DompetKu" class="icon" />
-      <h1>DompetKu</h1>
-      <div class="badge" id="app-badge">Android • v1.0 • ~5.1 MB</div>
-      <p class="desc">
-        Aplikasi pencatat keuangan pribadi dengan banyak dompet, transaksi harian dengan kalkulator bawaan, laporan tren bulanan, dan anggaran bulanan yang tersinkron aman di cloud.
-      </p>
-      <a class="btn" id="download-btn" href="./DompetKu.apk" download="DompetKu.apk">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
-        </svg>
-        Unduh &amp; Pasang (.apk)
-      </a>
-      <p class="meta" id="build-meta">Build otomatis GitHub Actions • Android 7.0+ • CDN Cloudflare</p>
-    </section>
+  <div class="app-shell">
+    <main class="page-container">
+      <!-- PAGE: RINGKASAN -->
+      <section id="page-overview" class="page active">
+        <div class="overview-header">
+          <div style="min-width:0;flex:1;">
+            <div class="balance-row">
+              <div id="ov-total-balance" class="balance-big">Rp 0</div>
+              <button class="icon-btn" id="btn-toggle-eye" aria-label="Tampilkan atau sembunyikan saldo">
+                <svg id="eye-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="balance-sub">Jumlah saldo</div>
+          </div>
+          <button class="icon-btn" id="btn-ov-search" aria-label="Cari transaksi">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-ov-alerts" aria-label="Pengingat anggaran">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="alert-badge" class="badge-dot hidden">0</span>
+          </button>
+        </div>
 
-    <section class="card">
-      <h2>Cara Pasang di HP Android</h2>
-      <div class="step">
-        <div class="step-num">1</div>
-        <div>Ketuk tombol <strong>Unduh &amp; Pasang</strong> di atas hingga file <strong>DompetKu.apk</strong> selesai diunduh.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div>Buka file APK tersebut. Jika diminta, aktifkan <strong>Izinkan dari sumber ini</strong> pada browser Anda.</div>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div>Ketuk <strong>Pasang / Install</strong>, buka <strong>DompetKu</strong>, lalu masuk dengan akun Google Anda.</div>
-      </div>
-    </section>
+        <!-- Installable PWA Banner -->
+        <div id="pwa-banner" class="pwa-banner hidden">
+          <img src="./icon-192.png" alt="DompetKu" />
+          <div class="pwa-banner-text">
+            <strong>Pasang DompetKu (PWA)</strong>
+            <span>Akses instan dari layar utama &amp; offline</span>
+          </div>
+          <button id="btn-pwa-install-banner" class="pwa-install-pill">Pasang</button>
+          <button id="btn-pwa-dismiss" class="pwa-dismiss-btn" aria-label="Tutup banner">×</button>
+        </div>
 
-    <section class="card">
-      <h2>Fitur Utama</h2>
-      <div class="features">
-        <div class="feat">Banyak Dompet<span>Tunai, bank, e-wallet &amp; transfer</span></div>
-        <div class="feat">Anggaran Bulanan<span>Pantau batas &amp; sisa harian</span></div>
-        <div class="feat">Kalkulator Cepat<span>Hitung langsung saat mencatat</span></div>
-        <div class="feat">Laporan &amp; Kalender<span>Grafik tren &amp; kategori</span></div>
-      </div>
-    </section>
+        <!-- Dompet Saya Card -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 10px 6px 18px;">
+            <span class="font-display fw-bold" style="font-size:16px;">Dompet Saya</span>
+            <button class="link-btn" id="btn-see-all-wallets">Lihat semua</button>
+          </div>
+          <div class="divider" style="margin:0 16px;"></div>
+          <div id="ov-wallets-list"></div>
+        </div>
 
-    <footer>DompetKu • Build otomatis dari GitHub → Cloudflare Pages</footer>
-  </main>
+        <!-- Laporan Bulan Ini -->
+        <div class="section-header" style="margin-top:4px;">
+          <span>Laporan bulan ini</span>
+          <button class="link-btn" id="btn-ov-reports">Melihat laporan-laporan</button>
+        </div>
+
+        <div class="card">
+          <div class="metric-tabs">
+            <button class="metric-tab active expense" id="ov-tab-expense">
+              <span class="label">Total pengeluaran</span>
+              <span class="val text-expense" id="ov-expense-total">Rp 0</span>
+              <span class="indicator"></span>
+            </button>
+            <button class="metric-tab income" id="ov-tab-income">
+              <span class="label">Total pendapatan</span>
+              <span class="val text-income" id="ov-income-total">Rp 0</span>
+              <span class="indicator"></span>
+            </button>
+          </div>
+
+          <div id="ov-chart-trend" class="chart-body">
+            <div class="chart-tooltip-wrap">
+              <div class="chart-tooltip">
+                <div><span id="ov-tip-date">--/--</span>: <strong id="ov-tip-val" class="text-expense">Rp 0</strong></div>
+                <div>Bulan lalu: <span id="ov-tip-prev">Rp 0</span></div>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="trend-canvas"></canvas>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:2px 42px 0 2px;">
+              <span id="ov-axis-start">01/01</span>
+              <span id="ov-axis-end">31/01</span>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-dot" id="ov-legend-dot" style="background:var(--expense);"></i>Bulan ini</span>
+              <span class="legend-item"><i class="legend-dot" style="background:var(--outline-strong);"></i>Bulan sebelumnya</span>
+            </div>
+          </div>
+
+          <div id="ov-chart-category" class="chart-body hidden">
+            <div class="donut-wrap">
+              <canvas id="ov-donut-canvas" width="164" height="164" style="width:164px;height:164px;"></canvas>
+              <div class="donut-center">
+                <span class="lbl" id="ov-donut-label">Pengeluaran</span>
+                <span class="val" id="ov-donut-val">Rp 0</span>
+              </div>
+            </div>
+            <div id="ov-cat-list"></div>
+          </div>
+
+          <div class="chart-pager">
+            <button class="icon-btn text-primary" id="btn-chart-prev" aria-label="Grafik sebelumnya">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span id="ov-pager-title" class="chart-pager-title">Laporan tren</span>
+            <button class="icon-btn text-primary" id="btn-chart-next" aria-label="Grafik berikutnya">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="pager-dots">
+            <span class="pager-dot active" id="dot-0"></span>
+            <span class="pager-dot" id="dot-1"></span>
+          </div>
+        </div>
+
+        <!-- Mini Anggaran Bulan Ini -->
+        <div class="card card-pad" id="ov-budget-card" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="font-display fw-bold" style="font-size:15px;">Anggaran Bulan Ini</span>
+            <span class="text-primary fw-bold" style="font-size:13px;" id="ov-budget-action">Atur</span>
+          </div>
+          <div id="ov-budget-body"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: TRANSAKSI -->
+      <section id="page-transactions" class="page">
+        <div class="top-chrome">
+          <div class="top-chrome-row">
+            <div style="width:44px;"></div>
+            <button class="wallet-chip" id="tx-wallet-chip"></button>
+            <button class="icon-btn" id="btn-tx-search" aria-label="Cari transaksi">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+          </div>
+          <div class="saldo-center">
+            <div class="lbl">Saldo</div>
+            <div class="num" id="tx-saldo">Rp 0</div>
+          </div>
+          <div class="month-tabs" id="tx-month-tabs"></div>
+        </div>
+
+        <div class="tx-summary">
+          <div class="tx-sum-row"><span class="lbl">Pemasukan</span><span class="text-income fw-semibold" id="tx-sum-income">Rp 0</span></div>
+          <div class="tx-sum-row"><span class="lbl">Pengeluaran</span><span class="text-expense fw-semibold" id="tx-sum-expense">Rp 0</span></div>
+          <div class="tx-net-divider"></div>
+          <div class="tx-net-row" id="tx-sum-net">Rp 0</div>
+        </div>
+
+        <div class="tx-action-bar">
+          <button class="tx-action-btn" id="btn-tx-reports">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
+            Melihat laporan
+          </button>
+          <span class="tx-action-sep"></span>
+          <button class="tx-action-btn" id="btn-toggle-calendar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="cal-toggle-label">Tampilkan kalender</span>
+          </button>
+        </div>
+
+        <div id="calendar-panel" class="calendar-panel hidden">
+          <div id="calendar-grid" class="cal-grid"></div>
+        </div>
+
+        <div id="cal-filter-bar" class="hidden" style="display:flex;justify-content:space-between;align-items:center;padding:8px 16px;">
+          <span id="cal-filter-label" class="text-primary fw-semibold" style="font-size:12px;"></span>
+          <button id="btn-cal-clear" class="link-btn">Tampilkan semua</button>
+        </div>
+
+        <div id="tx-groups-list"></div>
+      </section>
+
+      <!-- PAGE: ANGGARAN -->
+      <section id="page-budgets" class="page">
+        <div class="top-chrome">
+          <div class="top-chrome-row">
+            <h2 class="font-display fw-bold" style="font-size:19px;flex:1;">Anggaran Berjalan</h2>
+            <button class="wallet-chip" id="bg-wallet-chip"></button>
+            <button class="icon-btn" id="btn-bg-copy" aria-label="Salin dari bulan lalu" title="Salin dari bulan lalu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <div class="divider"></div>
+          <div class="month-switcher">
+            <button class="icon-btn" id="bg-prev-month" aria-label="Bulan sebelumnya">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span id="bg-month-label" class="month-switcher-title">Desember 2026</span>
+            <button class="icon-btn" id="bg-next-month" aria-label="Bulan berikutnya">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="budgets-content"></div>
+      </section>
+
+      <!-- PAGE: AKUN -->
+      <section id="page-account" class="page">
+        <div style="padding:16px 20px 10px;">
+          <h2 class="font-display fw-bold" style="font-size:24px;">Akun &amp; Aplikasi</h2>
+        </div>
+
+        <!-- Install PWA Card -->
+        <div class="card card-pad">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <img src="./icon-192.png" alt="Logo DompetKu" style="width:52px;height:52px;border-radius:14px;" />
+            <div style="flex:1;min-width:0;">
+              <div class="font-display fw-bold" style="font-size:16px;">DompetKu Web (PWA)</div>
+              <div id="pwa-status-text" style="font-size:12px;color:var(--muted);margin-top:2px;">Pasang di layar utama seperti aplikasi asli</div>
+            </div>
+          </div>
+          <button id="btn-account-install-pwa" class="btn-primary btn-block" style="margin-top:14px;">
+            Pasang ke Layar Utama
+          </button>
+        </div>
+
+        <div class="card">
+          <button class="list-row" id="acc-open-wallets">
+            <div class="cat-badge sm" style="background:var(--primary);">💼</div>
+            <div class="list-row-main">
+              <div class="list-row-title">Kelola Dompet</div>
+              <div class="list-row-sub" id="acc-wallets-count">0 dompet aktif</div>
+            </div>
+            <span class="text-muted">›</span>
+          </button>
+          <div class="divider divider-inset"></div>
+          <button class="list-row" id="acc-open-budgets">
+            <div class="cat-badge sm" style="background:#0288D1;">📊</div>
+            <div class="list-row-main">
+              <div class="list-row-title">Anggaran Bulanan</div>
+              <div class="list-row-sub" id="acc-budgets-count">0 anggaran bulan ini</div>
+            </div>
+            <span class="text-muted">›</span>
+          </button>
+          <div class="divider divider-inset"></div>
+          <button class="list-row" id="acc-open-reports">
+            <div class="cat-badge sm" style="background:#00897B;">📈</div>
+            <div class="list-row-main">
+              <div class="list-row-title">Laporan Keuangan</div>
+              <div class="list-row-sub">Arus kas 6 bulan &amp; rincian kategori</div>
+            </div>
+            <span class="text-muted">›</span>
+          </button>
+        </div>
+
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="toggle-row">
+            <div>
+              <div class="font-display fw-bold" style="font-size:14px;">Sembunyikan Saldo</div>
+              <div style="font-size:12px;color:var(--muted);">Samarkan nominal di semua layar</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-hide-balance" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+          <div class="divider"></div>
+          <div class="toggle-row">
+            <div>
+              <div class="font-display fw-bold" style="font-size:14px;">Mode Gelap</div>
+              <div style="font-size:12px;color:var(--muted);">Tampilan nyaman di malam hari</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-dark-mode" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="font-display fw-bold" style="font-size:14px;">Cadangan Data (Lokal Offline)</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.4;">Semua catatan tersimpan otomatis di perangkat Anda. Ekspor backup JSON kapan saja agar aman.</div>
+          <div style="display:flex;gap:10px;margin-top:4px;">
+            <button id="btn-export-json" class="btn-outline" style="flex:1;">Ekspor JSON</button>
+            <button id="btn-import-json" class="btn-outline" style="flex:1;">Impor JSON</button>
+            <input type="file" id="import-file-input" accept="application/json" class="hidden" />
+          </div>
+          <button id="btn-reset-data" class="btn-danger-soft" style="margin-top:4px;">Hapus Semua Data</button>
+        </div>
+      </section>
+
+      <!-- SUB-PAGE: DOMPET SAYA -->
+      <section id="page-wallets" class="page">
+        <div class="sub-topbar">
+          <button class="icon-btn" id="wallets-back" aria-label="Kembali">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2>Dompet Saya</h2>
+          <button class="icon-btn text-primary" id="btn-add-wallet-top" aria-label="Tambah dompet">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div class="wallet-hero">
+          <div class="lbl">Total Saldo Gabungan</div>
+          <div class="num" id="wallets-total-balance">Rp 0</div>
+          <div class="wallet-hero-foot">
+            <span id="wallets-count-label">0 dompet terdaftar</span>
+            <button id="btn-start-transfer" class="wallet-hero-btn hidden">⇄ Transfer</button>
+          </div>
+        </div>
+        <div id="wallets-manage-list"></div>
+        <div style="padding:10px 16px 24px;">
+          <button id="btn-add-wallet-bottom" class="btn-primary btn-block">+ Tambah Dompet Baru</button>
+        </div>
+      </section>
+
+      <!-- SUB-PAGE: LAPORAN KEUANGAN -->
+      <section id="page-reports" class="page">
+        <div class="sub-topbar">
+          <button class="icon-btn" id="reports-back" aria-label="Kembali">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2>Laporan Keuangan</h2>
+          <button class="wallet-chip" id="rep-wallet-chip"></button>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="month-switcher">
+            <button class="icon-btn" id="rep-prev-month" aria-label="Bulan sebelumnya">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span id="rep-month-label" class="month-switcher-title">Desember 2026</span>
+            <button class="icon-btn" id="rep-next-month" aria-label="Bulan berikutnya">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex;justify-content:space-around;padding:14px 10px;text-align:center;">
+            <div>
+              <div style="font-size:11px;color:var(--muted);">Pemasukan</div>
+              <div id="rep-sum-inc" class="font-display fw-bold text-income" style="font-size:15px;margin-top:3px;">Rp 0</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--muted);">Pengeluaran</div>
+              <div id="rep-sum-exp" class="font-display fw-bold text-expense" style="font-size:15px;margin-top:3px;">Rp 0</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--muted);">Selisih</div>
+              <div id="rep-sum-net" class="font-display fw-bold text-primary" style="font-size:15px;margin-top:3px;">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="font-display fw-bold" style="font-size:15px;margin-bottom:12px;">Arus Kas 6 Bulan Terakhir</div>
+          <div style="height:150px;width:100%;">
+            <canvas id="bars-canvas" style="width:100%;height:100%;display:block;"></canvas>
+          </div>
+          <div class="chart-legend" style="margin-top:8px;">
+            <span class="legend-item"><i class="legend-dot" style="background:var(--income);"></i>Pemasukan</span>
+            <span class="legend-item"><i class="legend-dot" style="background:var(--expense);"></i>Pengeluaran</span>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="seg-tabs" style="margin:0 0 14px;">
+            <button class="seg-tab active" id="rep-tab-exp">Pengeluaran</button>
+            <button class="seg-tab" id="rep-tab-inc">Pemasukan</button>
+          </div>
+          <div class="donut-wrap">
+            <canvas id="rep-donut-canvas" width="164" height="164" style="width:164px;height:164px;"></canvas>
+            <div class="donut-center">
+              <span class="lbl" id="rep-donut-label">Total Keluar</span>
+              <span class="val" id="rep-donut-val">Rp 0</span>
+            </div>
+          </div>
+          <div id="rep-cat-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="bottom-nav">
+      <button class="nav-item active" data-route="overview">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+        <span>Ringkasan</span>
+      </button>
+      <button class="nav-item" data-route="transactions">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        <span>Transaksi</span>
+      </button>
+      <div class="nav-fab-slot">
+        <button class="nav-fab" id="btn-fab-add" aria-label="Tambah transaksi">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+      <button class="nav-item" data-route="budgets">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <span>Anggaran</span>
+      </button>
+      <button class="nav-item" data-route="account">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span>Akun</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- FULLSCREEN MODAL: TAMBAH / EDIT TRANSAKSI -->
+  <div id="tx-modal" class="fullscreen-modal" role="dialog" aria-modal="true">
+    <div class="tx-modal-inner">
+      <div class="sub-topbar" style="border-bottom:none;">
+        <button class="icon-btn" id="tx-modal-close" aria-label="Tutup">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <h2 id="tx-modal-title">Tambah transaksi</h2>
+        <button class="icon-btn text-expense hidden" id="tx-modal-delete" aria-label="Hapus transaksi">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </div>
+
+      <div class="seg-tabs">
+        <button class="seg-tab active" data-tx-type="EXPENSE">Pengeluaran</button>
+        <button class="seg-tab" data-tx-type="INCOME">Pemasukan</button>
+        <button class="seg-tab" data-tx-type="TRANSFER">Transfer</button>
+      </div>
+
+      <div class="tx-form-scroll">
+        <button class="tx-field-row" id="tx-pick-wallet"></button>
+        <button class="tx-field-row hidden" id="tx-pick-to-wallet"></button>
+
+        <div class="tx-field-row" style="cursor:default;">
+          <span class="idr-pill">IDR</span>
+          <div class="amount-display-wrap">
+            <div id="tx-amount-display" class="amount-display">0</div>
+            <div id="tx-amount-preview" class="amount-preview hidden"></div>
+            <div class="amount-underline"></div>
+          </div>
+        </div>
+
+        <button class="tx-field-row" id="tx-pick-category"></button>
+
+        <div class="tx-field-row" style="cursor:default;">
+          <span style="width:32px;text-align:center;color:var(--muted);font-size:18px;">☰</span>
+          <input type="text" id="tx-note-input" class="tx-note-input" maxlength="300" placeholder="Tulis catatan" />
+        </div>
+
+        <div class="tx-field-row" style="gap:6px;cursor:default;">
+          <button class="icon-btn text-primary" id="tx-day-prev" aria-label="Hari sebelumnya">‹</button>
+          <input type="date" id="tx-date-input" class="date-pill" />
+          <button class="icon-btn text-primary" id="tx-day-next" aria-label="Hari berikutnya">›</button>
+        </div>
+
+        <div id="tx-form-error" class="text-expense hidden" style="font-size:12px;padding:0 8px;"></div>
+      </div>
+
+      <div style="padding:8px 16px;">
+        <button id="btn-save-tx" class="btn-primary btn-block" disabled>Simpan</button>
+      </div>
+
+      <div class="keypad-area">
+        <div class="quick-chips">
+          <button class="quick-chip" data-quick="10000">10.000</button>
+          <button class="quick-chip" data-quick="15000">15.000</button>
+          <button class="quick-chip" data-quick="25000">25.000</button>
+          <button class="quick-chip" data-quick="50000">50.000</button>
+          <button class="quick-chip" data-quick="100000">100.000</button>
+          <button class="quick-chip" data-quick="200000">200.000</button>
+        </div>
+        <div class="kp-grid">
+          <button class="kp-key accent" data-kp="C">C</button>
+          <button class="kp-key accent" data-kp="/">÷</button>
+          <button class="kp-key accent" data-kp="*">×</button>
+          <button class="kp-key accent" data-kp="DEL" aria-label="Hapus digit">⌫</button>
+          <button class="kp-key" data-kp="7">7</button>
+          <button class="kp-key" data-kp="8">8</button>
+          <button class="kp-key" data-kp="9">9</button>
+          <button class="kp-key accent" data-kp="-">−</button>
+          <button class="kp-key" data-kp="4">4</button>
+          <button class="kp-key" data-kp="5">5</button>
+          <button class="kp-key" data-kp="6">6</button>
+          <button class="kp-key accent" data-kp="+">+</button>
+          <button class="kp-key" data-kp="1">1</button>
+          <button class="kp-key" data-kp="2">2</button>
+          <button class="kp-key" data-kp="3">3</button>
+          <button class="kp-key action" id="kp-action-btn" data-kp="ACTION">✓</button>
+          <button class="kp-key" data-kp="0">0</button>
+          <button class="kp-key" data-kp="000">000</button>
+          <button class="kp-key" data-kp=".">.</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC BOTTOM SHEET -->
+  <div id="sheet-backdrop" class="modal-backdrop">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 id="sheet-title">Pilih</h3>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button id="sheet-header-action" class="link-btn hidden"></button>
+          <button class="icon-btn" id="sheet-close" aria-label="Tutup">×</button>
+        </div>
+      </div>
+      <div id="sheet-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./app.js"></script>
 </body>
 </html>
