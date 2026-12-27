@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences and profile metadata stored under /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document path."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the account tab."
+        },
+        "hideBalance": {
+          "type": "boolean",
+          "description": "Whether balances are masked on screen."
+        },
+        "defaultWalletId": {
+          "type": "string",
+          "description": "Optional preferred wallet ID for new transactions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "hideBalance", "createdAt", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "A user financial wallet (cash, bank, e-wallet, savings, or credit card).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Wallet name such as Dompet Besar, BCA, or GoPay."
+        },
+        "initialBalance": {
+          "type": "integer",
+          "description": "Initial balance in Indonesian Rupiah (IDR)."
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Key referencing the Material icon displayed for the wallet."
+        },
+        "colorHex": {
+          "type": "string",
+          "description": "Hex color (#RRGGBB) for the wallet badge."
+        },
+        "walletType": {
+          "type": "string",
+          "enum": ["CASH", "BANK", "EWALLET", "SAVINGS", "CREDIT"],
+          "description": "Type classification of the wallet."
+        },
+        "includeInTotal": {
+          "type": "boolean",
+          "description": "Whether this wallet balance is counted in total balance."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["name", "initialBalance", "iconKey", "colorHex", "walletType", "includeInTotal", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An income, expense, or wallet-to-wallet transfer record.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["EXPENSE", "INCOME", "TRANSFER"],
+          "description": "Transaction kind."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Positive monetary amount in IDR."
+        },
+        "walletId": {
+          "type": "string",
+          "description": "Source wallet document ID."
+        },
+        "toWalletId": {
+          "type": "string",
+          "description": "Destination wallet document ID for TRANSFER transactions."
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Category identifier for grouping and reporting."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note or description."
+        },
+        "dateEpochMillis": {
+          "type": "integer",
+          "description": "Transaction date as Unix epoch milliseconds."
+        },
+        "yearMonth": {
+          "type": "string",
+          "description": "Year-month key formatted as YYYY-MM."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["type", "amount", "walletId", "categoryId", "note", "dateEpochMillis", "yearMonth", "createdAt", "updatedAt"]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "A monthly spending limit for a category (or ALL categories) and wallet (or ALL wallets).",
+      "type": "object",
+      "properties": {
+        "categoryId": {
+          "type": "string",
+          "description": "Category identifier or ALL for total monthly budget."
+        },
+        "walletId": {
+          "type": "string",
+          "description": "Wallet document ID or ALL for all wallets."
+        },
+        "limitAmount": {
+          "type": "integer",
+          "description": "Positive monthly spending limit in IDR."
+        },
+        "yearMonth": {
+          "type": "string",
+          "description": "Target month formatted as YYYY-MM."
+        },
+        "repeatMonthly": {
+          "type": "boolean",
+          "description": "Whether this budget is flagged to repeat in future months."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["categoryId", "walletId", "limitAmount", "yearMonth", "repeatMonthly", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user preferences and profile settings."
+    },
+    "/users/{userId}/wallets/{walletId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "User-owned wallets."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User-owned transactions across wallets."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/Budget" },
+      "description": "User-owned monthly category and total budgets."
+    }
+  }
+}

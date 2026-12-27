@@ -1,0 +1,172 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidYearMonth(ym) {
+      return ym is string && ym.size() == 7 && ym.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+
+    function isValidHexColor(c) {
+      return c is string && c.size() == 7 && c.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Schema Validators ---
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             data.hideBalance is bool &&
+             (!('defaultWalletId' in data) || (data.defaultWalletId is string && data.defaultWalletId.size() <= 128)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWallet(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.initialBalance is int &&
+             data.initialBalance >= -1000000000000000 &&
+             data.initialBalance <= 1000000000000000 &&
+             data.iconKey is string && data.iconKey.size() >= 1 && data.iconKey.size() <= 40 &&
+             isValidHexColor(data.colorHex) &&
+             data.walletType in ['CASH', 'BANK', 'EWALLET', 'SAVINGS', 'CREDIT'] &&
+             data.includeInTotal is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTransaction(data) {
+      return data.type in ['EXPENSE', 'INCOME', 'TRANSFER'] &&
+             data.amount is int && data.amount > 0 && data.amount <= 1000000000000000 &&
+             data.walletId is string && isValidId(data.walletId) &&
+             (
+               data.type != 'TRANSFER'
+                 ? (!('toWalletId' in data) || (data.toWalletId is string && data.toWalletId.size() == 0))
+                 : ('toWalletId' in data && data.toWalletId is string && isValidId(data.toWalletId) && data.toWalletId != data.walletId)
+             ) &&
+             data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64 &&
+             data.note is string && data.note.size() <= 300 &&
+             data.dateEpochMillis is int && data.dateEpochMillis > 0 &&
+             isValidYearMonth(data.yearMonth) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBudget(data) {
+      return data.categoryId is string && data.categoryId.size() >= 1 && data.categoryId.size() <= 64 &&
+             data.walletId is string && data.walletId.size() >= 1 && data.walletId.size() <= 128 &&
+             data.limitAmount is int && data.limitAmount > 0 && data.limitAmount <= 1000000000000000 &&
+             isValidYearMonth(data.yearMonth) &&
+             data.repeatMonthly is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'hideBalance', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'hideBalance', 'defaultWalletId', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'hideBalance', 'defaultWalletId', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /wallets/{walletId} {
+        allow get: if isOwner(userId) && isValidId(walletId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(walletId) &&
+                         incoming().keys().hasAll(['name', 'initialBalance', 'iconKey', 'colorHex', 'walletType', 'includeInTotal', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['name', 'initialBalance', 'iconKey', 'colorHex', 'walletType', 'includeInTotal', 'createdAt', 'updatedAt']) &&
+                         isValidWallet(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(walletId) &&
+                         isValidWallet(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'initialBalance', 'iconKey', 'colorHex', 'walletType', 'includeInTotal', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(walletId);
+      }
+
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId) && isValidId(transactionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         incoming().keys().hasAll(['type', 'amount', 'walletId', 'categoryId', 'note', 'dateEpochMillis', 'yearMonth', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['type', 'amount', 'walletId', 'toWalletId', 'categoryId', 'note', 'dateEpochMillis', 'yearMonth', 'createdAt', 'updatedAt']) &&
+                         isValidTransaction(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(transactionId) &&
+                         isValidTransaction(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['type', 'amount', 'walletId', 'toWalletId', 'categoryId', 'note', 'dateEpochMillis', 'yearMonth', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(transactionId);
+      }
+
+      match /budgets/{budgetId} {
+        allow get: if isOwner(userId) && isValidId(budgetId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(budgetId) &&
+                         incoming().keys().hasAll(['categoryId', 'walletId', 'limitAmount', 'yearMonth', 'repeatMonthly', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['categoryId', 'walletId', 'limitAmount', 'yearMonth', 'repeatMonthly', 'createdAt', 'updatedAt']) &&
+                         isValidBudget(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(budgetId) &&
+                         isValidBudget(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'walletId', 'limitAmount', 'yearMonth', 'repeatMonthly', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(budgetId);
+      }
+    }
+  }
+}
