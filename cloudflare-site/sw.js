@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dompetku-pwa-v1';
+const CACHE_NAME = 'dompetku-pwa-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -39,8 +39,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html'))

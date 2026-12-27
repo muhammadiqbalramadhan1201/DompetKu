@@ -560,11 +560,18 @@
 
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {
+    const doRegister = () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(reg => {
+        reg.update().catch(() => {});
+      }).catch(() => {
         /* ignore registration errors on unsupported previews */
       });
-    });
+    };
+    if (document.readyState === 'complete') {
+      doRegister();
+    } else {
+      window.addEventListener('load', doRegister, { once: true });
+    }
   }
 
   /* -------------------- Navigation -------------------- */
@@ -628,8 +635,8 @@
 
   function sizeCanvas(canvas, cssHeight) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const width = canvas.parentElement ? canvas.parentElement.clientWidth : canvas.clientWidth || 300;
-    const height = cssHeight || canvas.clientHeight || 155;
+    const width = Math.max(120, (canvas.parentElement ? canvas.parentElement.clientWidth : 0) || canvas.clientWidth || 300);
+    const height = Math.max(60, cssHeight || canvas.clientHeight || 155);
     canvas.width = Math.max(1, Math.round(width * dpr));
     canvas.height = Math.max(1, Math.round(height * dpr));
     canvas.style.width = `${width}px`;
@@ -637,6 +644,19 @@
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w: width, h: height };
+  }
+
+  function fillRoundedTopRect(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height);
+    ctx.beginPath();
+    ctx.moveTo(x, y + height);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.lineTo(x + width - r, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+    ctx.lineTo(x + width, y + height);
+    ctx.closePath();
+    ctx.fill();
   }
 
   function drawTrendChart() {
@@ -861,14 +881,10 @@
       const expH = (m.exp / maxVal) * chartH;
 
       ctx.fillStyle = incCol;
-      ctx.beginPath();
-      ctx.roundRect(centerX - barW - 2, padTop + chartH - incH, barW, Math.max(2, incH), [5, 5, 0, 0]);
-      ctx.fill();
+      fillRoundedTopRect(ctx, centerX - barW - 2, padTop + chartH - Math.max(2, incH), barW, Math.max(2, incH), 5);
 
       ctx.fillStyle = expCol;
-      ctx.beginPath();
-      ctx.roundRect(centerX + 2, padTop + chartH - expH, barW, Math.max(2, expH), [5, 5, 0, 0]);
-      ctx.fill();
+      fillRoundedTopRect(ctx, centerX + 2, padTop + chartH - Math.max(2, expH), barW, Math.max(2, expH), 5);
 
       ctx.fillStyle = mutedCol;
       ctx.fillText(m.label, centerX, padTop + chartH + 6);
@@ -2284,6 +2300,13 @@
     $('sheet-close').addEventListener('click', closeSheet);
     $('sheet-backdrop').addEventListener('click', e => {
       if (e.target === $('sheet-backdrop')) closeSheet();
+    });
+
+    // Escape key closes active sheet or modal
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if ($('sheet-backdrop').classList.contains('open')) closeSheet();
+      else if ($('tx-modal').classList.contains('open')) closeTxModal();
     });
 
     // Redraw responsive canvases on resize

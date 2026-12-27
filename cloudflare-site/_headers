@@ -7,7 +7,13 @@
   Cache-Control: public, max-age=3600
 
 /index.html
-  Cache-Control: no-cache
+  Cache-Control: no-cache, must-revalidate
+
+/app.js
+  Cache-Control: no-cache, must-revalidate
+
+/styles.css
+  Cache-Control: no-cache, must-revalidate
 
 /*.png
   Cache-Control: public, max-age=86400

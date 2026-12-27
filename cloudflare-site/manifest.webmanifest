@@ -3,6 +3,7 @@
   "short_name": "DompetKu",
   "description": "Aplikasi web pencatat keuangan pribadi dengan banyak dompet, transaksi harian, kalkulator bawaan, laporan tren, dan anggaran bulanan.",
   "lang": "id",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -21,7 +22,13 @@
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
