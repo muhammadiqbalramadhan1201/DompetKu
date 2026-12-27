@@ -32,15 +32,15 @@
       { id: 'lainnya_exp', name: 'Lainnya', icon: '📦', color: '#607D8B' }
     ],
     income: [
-      { id: 'gaji', name: 'Gaji', icon: '💰', color: '#1AAE64' },
+      { id: 'gaji', name: 'Gaji', icon: '💰', color: '#2563EB' },
       { id: 'bonus', name: 'Bonus', icon: '🎁', color: '#0288D1' },
-      { id: 'investasi', name: 'Investasi', icon: '📈', color: '#00897B' },
-      { id: 'pinjaman', name: 'Pinjaman', icon: '🏦', color: '#7E57C2' },
-      { id: 'lainnya_inc', name: 'Lainnya', icon: '✨', color: '#43A047' }
+      { id: 'investasi', name: 'Investasi', icon: '📈', color: '#0D9488' },
+      { id: 'pinjaman', name: 'Pinjaman', icon: '🏦', color: '#7C3AED' },
+      { id: 'lainnya_inc', name: 'Lainnya', icon: '✨', color: '#059669' }
     ]
   };
 
-  const TRANSFER_CATEGORY = { id: 'transfer', name: 'Transfer', icon: '⇄', color: '#00897B' };
+  const TRANSFER_CATEGORY = { id: 'transfer', name: 'Transfer', icon: '⇄', color: '#0284C7' };
 
   const CAT_EMOJIS = [
     '🍽️', '🧋', '☕', '🛒', '🛍️', '🛵',
@@ -50,9 +50,15 @@
     '💰', '💵', '📈', '🏦', '🤝', '✨'
   ];
 
+  const GOAL_EMOJIS = [
+    '🎯', '🏠', '🛵', '🚗', '📱', '💻',
+    '✈️', '🎓', '💍', '🛡️', '🏥', '👶',
+    '🛒', '🎁', '🕌', '📈', '💰', '✨'
+  ];
+
   const CAT_COLORS = [
-    '#E55353', '#FF9800', '#F59E0B', '#1AAE64', '#00897B', '#26A69A',
-    '#0288D1', '#3F51B5', '#5C6BC0', '#7E57C2', '#AB47BC', '#EC407A',
+    '#2563EB', '#0284C7', '#0D9488', '#059669', '#E55353', '#FF9800',
+    '#F59E0B', '#3F51B5', '#5C6BC0', '#7C3AED', '#AB47BC', '#EC407A',
     '#8D6E63', '#607D8B'
   ];
 
@@ -73,17 +79,17 @@
   ];
 
   const WALLET_COLORS = [
-    '#E67E22', '#1AAE64', '#0288D1', '#00897B', '#7E57C2', '#E55353', '#3F51B5'
+    '#2563EB', '#0284C7', '#0D9488', '#7C3AED', '#E67E22', '#E11D48', '#3F51B5'
   ];
 
   const WALLET_PRESETS = [
     { name: 'Dompet Besar', type: 'CASH', color: '#E67E22', icon: 'wallet' },
-    { name: 'Bank BCA', type: 'BANK', color: '#0288D1', icon: 'bank' },
+    { name: 'Bank BCA', type: 'BANK', color: '#2563EB', icon: 'bank' },
     { name: 'Bank Mandiri', type: 'BANK', color: '#3F51B5', icon: 'bank' },
-    { name: 'GoPay', type: 'EWALLET', color: '#00897B', icon: 'phone' },
-    { name: 'OVO', type: 'EWALLET', color: '#7E57C2', icon: 'phone' },
-    { name: 'DANA', type: 'EWALLET', color: '#0288D1', icon: 'card' },
-    { name: 'Tabungan', type: 'SAVINGS', color: '#1AAE64', icon: 'piggy' }
+    { name: 'GoPay', type: 'EWALLET', color: '#0284C7', icon: 'phone' },
+    { name: 'OVO', type: 'EWALLET', color: '#7C3AED', icon: 'phone' },
+    { name: 'DANA', type: 'EWALLET', color: '#0EA5E9', icon: 'card' },
+    { name: 'Tabungan', type: 'SAVINGS', color: '#059669', icon: 'piggy' }
   ];
 
   /* -------------------- Utilities -------------------- */
@@ -502,6 +508,8 @@
       categories: cloneDefaultCategories(),
       transactions: [],
       budgets: [],
+      goals: [],
+      recurring: [],
       settings: {
         hideBalance: false,
         darkMode: false,
@@ -523,6 +531,8 @@
         categories: ensureCategories(parsed.categories),
         transactions: parsed.transactions,
         budgets: parsed.budgets,
+        goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+        recurring: Array.isArray(parsed.recurring) ? parsed.recurring : [],
         settings: {
           hideBalance: Boolean(parsed.settings?.hideBalance),
           darkMode: Boolean(parsed.settings?.darkMode),
@@ -556,6 +566,7 @@
     txMonth: currentMonthKey(),
     txShowCalendar: false,
     txSelectedDate: null,
+    txTypeFilter: 'ALL', // ALL | EXPENSE | INCOME | TRANSFER
     bgMonth: currentMonthKey(),
     repMonth: currentMonthKey(),
     repMetric: 'EXPENSE',
@@ -707,7 +718,7 @@
   function applyTheme() {
     document.documentElement.dataset.theme = state.settings.darkMode ? 'dark' : 'light';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', state.settings.darkMode ? '#0F1512' : '#1AAE64');
+    if (meta) meta.setAttribute('content', state.settings.darkMode ? '#0B1220' : '#2563EB');
   }
 
   function isStandalonePwa() {
@@ -811,7 +822,7 @@
   }
 
   /* -------------------- Navigation & Back Gesture Stack -------------------- */
-  const SUB_ROUTES = new Set(['wallets', 'reports', 'categories']);
+  const SUB_ROUTES = new Set(['wallets', 'reports', 'categories', 'goals', 'recurring']);
   let navHistoryDepth = 0;
   let ignorePopCount = 0;
 
@@ -1214,23 +1225,63 @@
     `).join('');
   }
 
+  function getGreeting() {
+    const h = new Date().getHours();
+    if (h < 11) return 'Selamat pagi ☀️';
+    if (h < 15) return 'Selamat siang 🌤️';
+    if (h < 18) return 'Selamat sore 🌇';
+    return 'Selamat malam 🌙';
+  }
+
+  function getRecurringStatus(item, curKey = currentMonthKey()) {
+    if (item.lastLoggedMonth === curKey) return 'paid';
+    const now = new Date();
+    const todayDay = now.getDate();
+    const dueDay = Math.max(1, Math.min(31, Number(item.dueDay) || 1));
+    if (todayDay > dueDay) return 'overdue';
+    if (dueDay - todayDay <= 5) return 'due';
+    return 'upcoming';
+  }
+
+  function getDueRecurringItems(curKey = currentMonthKey()) {
+    return (state.recurring || []).filter(item => {
+      const st = getRecurringStatus(item, curKey);
+      return st === 'overdue' || st === 'due';
+    });
+  }
+
   /* -------------------- Page Renderers -------------------- */
   function renderOverview() {
+    const curKey = currentMonthKey();
+    const sum = summarizeMonth(curKey, ALL_WALLETS);
     const balances = computeWalletBalances();
     const total = computeTotalBalance(balances);
+
+    const greetEl = $('ov-greeting');
+    if (greetEl) greetEl.textContent = getGreeting();
+
     $('ov-total-balance').textContent = formatRupiah(total, { forceHide: true });
+    const heroInc = $('ov-hero-income');
+    const heroExp = $('ov-hero-expense');
+    if (heroInc) heroInc.textContent = formatRupiah(sum.income, { forceHide: true });
+    if (heroExp) heroExp.textContent = formatRupiah(sum.expense, { forceHide: true });
+
     $('eye-icon').innerHTML = state.settings.hideBalance
       ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
       : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
 
     const alerts = getActiveAlerts();
+    const dueRecs = getDueRecurringItems(curKey);
+    const totalAlerts = alerts.length + dueRecs.length;
     const badge = $('alert-badge');
-    if (alerts.length > 0) {
-      badge.textContent = String(alerts.length);
+    if (totalAlerts > 0) {
+      badge.textContent = String(totalAlerts);
       badge.classList.remove('hidden');
     } else {
       badge.classList.add('hidden');
     }
+    const qaRecBadge = $('qa-recurring-badge');
+    if (qaRecBadge) qaRecBadge.classList.toggle('hidden', dueRecs.length === 0);
 
     // Wallets list (up to 3)
     const walletsEl = $('ov-wallets-list');
@@ -1269,8 +1320,8 @@
       quickSetup.addEventListener('click', () => {
         const names = new Set(state.wallets.map(w => w.name.toLowerCase()));
         [
-          { name: 'Bank BCA', type: 'BANK', color: '#0288D1', icon: 'bank' },
-          { name: 'GoPay', type: 'EWALLET', color: '#00897B', icon: 'phone' }
+          { name: 'Bank BCA', type: 'BANK', color: '#2563EB', icon: 'bank' },
+          { name: 'GoPay', type: 'EWALLET', color: '#0284C7', icon: 'phone' }
         ].forEach(p => {
           if (!names.has(p.name.toLowerCase())) {
             state.wallets.push({ id: uid('w'), ...p, initialBalance: 0, includeInTotal: true, createdAt: Date.now() });
@@ -1283,8 +1334,6 @@
     }
 
     // Monthly report card
-    const curKey = currentMonthKey();
-    const sum = summarizeMonth(curKey, ALL_WALLETS);
     $('ov-expense-total').textContent = formatRupiah(sum.expense, { forceHide: true });
     $('ov-income-total').textContent = formatRupiah(sum.income, { forceHide: true });
     $('ov-tab-expense').classList.toggle('active', ui.ovMetric === 'EXPENSE');
@@ -1306,6 +1355,32 @@
       renderCategoryList('ov-cat-list', catData.items, ui.ovMetric);
     }
 
+    // Mini goals card
+    const gBody = $('ov-goals-body');
+    const gAction = $('ov-goals-action');
+    if (gBody && gAction) {
+      const goals = state.goals || [];
+      gAction.textContent = goals.length ? 'Lihat semua' : 'Buat';
+      if (!goals.length) {
+        gBody.innerHTML = `<div style="font-size:13px;color:var(--muted);line-height:1.45;">Wujudkan impian Anda! Buat target tabungan seperti dana darurat, liburan, atau gadget baru.</div>`;
+      } else {
+        gBody.innerHTML = goals.slice(0, 2).map(g => {
+          const target = Math.max(1, Number(g.targetAmount) || 1);
+          const saved = Math.max(0, Number(g.savedAmount) || 0);
+          const pct = Math.min(100, Math.round((saved / target) * 100));
+          return `
+            <div style="margin-top:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;gap:8px;">
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(g.icon || '🎯')} <strong>${escapeHtml(g.name)}</strong></span>
+                <span class="text-primary fw-bold" style="white-space:nowrap;">${pct}%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${escapeHtml(g.color || '#2563EB')};"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     // Mini budget card
     const bList = computeBudgetProgress(curKey, ALL_WALLETS);
     const bBody = $('ov-budget-body');
@@ -1315,7 +1390,7 @@
     } else {
       bBody.innerHTML = bList.slice(0, 2).map(item => {
         const cat = item.budget.categoryId === ALL_CATEGORIES
-          ? { name: 'Semua Kategori', icon: '📊', color: '#1AAE64' }
+          ? { name: 'Semua Kategori', icon: '📊', color: '#2563EB' }
           : getCategory(item.budget.categoryId, 'EXPENSE');
         const barCol = item.status === 'OVER' ? 'var(--expense)' : item.status === 'WARNING' ? 'var(--warning)' : 'var(--primary)';
         return `
@@ -1378,14 +1453,27 @@
       filterBar.classList.add('hidden');
     }
 
-    const visibleTxs = ui.txSelectedDate ? sum.txs.filter(t => t.date === ui.txSelectedDate) : sum.txs;
+    document.querySelectorAll('.filter-chip[data-tx-filter]').forEach(chip => {
+      chip.classList.toggle('active', chip.dataset.txFilter === ui.txTypeFilter);
+    });
+
+    let visibleTxs = ui.txSelectedDate ? sum.txs.filter(t => t.date === ui.txSelectedDate) : sum.txs;
+    if (ui.txTypeFilter !== 'ALL') {
+      visibleTxs = visibleTxs.filter(t => t.type === ui.txTypeFilter);
+    }
+
     const listEl = $('tx-groups-list');
     if (!visibleTxs.length) {
+      const filterMsg = ui.txTypeFilter !== 'ALL'
+        ? 'Tidak ada transaksi untuk filter ini.'
+        : ui.txSelectedDate
+          ? 'Tidak ada catatan pada tanggal yang dipilih.'
+          : 'Catat pemasukan atau pengeluaran pertama Anda dengan tombol + di bawah.';
       listEl.innerHTML = `
         <div class="empty-state">
           <div style="font-size:48px;margin-bottom:10px;">🧾</div>
           <h3>Belum ada transaksi</h3>
-          <p>${ui.txSelectedDate ? 'Tidak ada catatan pada tanggal yang dipilih.' : 'Catat pemasukan atau pengeluaran pertama Anda dengan tombol + hijau di bawah.'}</p>
+          <p>${filterMsg}</p>
           <button class="btn-primary" id="btn-empty-add-tx">+ Tambah Transaksi</button>
         </div>
       `;
@@ -1562,7 +1650,7 @@
 
     html += items.map(item => {
       const cat = item.budget.categoryId === ALL_CATEGORIES
-        ? { name: 'Semua Kategori', icon: '📊', color: '#1AAE64' }
+        ? { name: 'Semua Kategori', icon: '📊', color: '#2563EB' }
         : getCategory(item.budget.categoryId, 'EXPENSE');
       const w = item.budget.walletId === ALL_WALLETS ? null : getWalletById(item.budget.walletId);
       const barCol = item.status === 'OVER' ? 'var(--expense)' : item.status === 'WARNING' ? 'var(--warning)' : 'var(--primary)';
@@ -1610,8 +1698,242 @@
     $('acc-categories-count').textContent = `${state.categories.expense.length} keluar • ${state.categories.income.length} masuk (${totalCats})`;
     const curBudgets = state.budgets.filter(b => b.monthKey === currentMonthKey()).length;
     $('acc-budgets-count').textContent = `${curBudgets} anggaran bulan ini`;
+    const gCountEl = $('acc-goals-count');
+    if (gCountEl) gCountEl.textContent = `${(state.goals || []).length} target aktif`;
+    const rCountEl = $('acc-recurring-count');
+    if (rCountEl) rCountEl.textContent = `${(state.recurring || []).length} jadwal bulanan`;
     $('toggle-hide-balance').checked = state.settings.hideBalance;
     $('toggle-dark-mode').checked = state.settings.darkMode;
+  }
+
+  function renderGoalsPage() {
+    const el = $('goals-content');
+    if (!el) return;
+    const goals = state.goals || [];
+    const totalSaved = goals.reduce((s, g) => s + Math.max(0, Number(g.savedAmount) || 0), 0);
+    const totalTarget = goals.reduce((s, g) => s + Math.max(0, Number(g.targetAmount) || 0), 0);
+    const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+
+    if (!goals.length) {
+      el.innerHTML = `
+        <div class="empty-state">
+          <div style="font-size:52px;margin-bottom:10px;">🎯</div>
+          <h3>Belum ada target tabungan</h3>
+          <p>Tetapkan tujuan keuangan Anda dan pantau progresnya langkah demi langkah.</p>
+          <button class="btn-primary" id="btn-empty-add-goal">+ Buat Target Pertama</button>
+        </div>
+      `;
+      $('btn-empty-add-goal').addEventListener('click', () => openGoalSheet());
+      return;
+    }
+
+    let html = `
+      <div class="wallet-hero" style="margin-top:4px;">
+        <div class="lbl">Total Dana Terkumpul (${overallPct}%)</div>
+        <div class="num">${formatRupiah(totalSaved, { forceHide: true })}</div>
+        <div class="progress-track" style="margin-top:12px;background:rgba(255,255,255,0.24);">
+          <div class="progress-fill" style="width:${overallPct}%;background:#FFFFFF;"></div>
+        </div>
+        <div class="wallet-hero-foot">
+          <span>Target: ${formatRupiah(totalTarget, { forceHide: true })}</span>
+          <span>${goals.length} target</span>
+        </div>
+      </div>
+    `;
+
+    html += goals.map(g => {
+      const target = Math.max(1, Number(g.targetAmount) || 1);
+      const saved = Math.max(0, Number(g.savedAmount) || 0);
+      const rem = Math.max(0, target - saved);
+      const pct = Math.min(100, Math.round((saved / target) * 100));
+      const done = saved >= target;
+      let deadlineText = '';
+      if (g.deadline && !done) {
+        const diffDays = Math.ceil((parseDateStr(g.deadline) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+        if (diffDays > 0) {
+          deadlineText = `Batas ${diffDays} hari lagi • ~${formatCompact(rem / diffDays)}/hari`;
+        } else {
+          deadlineText = 'Melewati tanggal target';
+        }
+      } else if (done) {
+        deadlineText = '🎉 Target tercapai!';
+      }
+
+      return `
+        <div class="card card-pad" style="margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="cat-badge" style="background:${escapeHtml(g.color || '#2563EB')};">${escapeHtml(g.icon || '🎯')}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div class="font-display fw-bold" style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(g.name)}</div>
+                <span class="status-pill ${done ? 'paid' : ''}" style="${done ? '' : 'background:var(--primary-soft);color:var(--on-primary-soft);'}">${pct}%</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                ${formatRupiah(saved, { forceHide: true })} / ${formatRupiah(target, { forceHide: true })}
+              </div>
+            </div>
+          </div>
+          <div class="progress-track" style="margin-top:12px;">
+            <div class="progress-fill" style="width:${pct}%;background:${done ? 'var(--income)' : escapeHtml(g.color || '#2563EB')};"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--muted);">
+            <span>${done ? 'Selesai' : `Kurang ${formatRupiah(rem, { forceHide: true })}`}</span>
+            ${deadlineText ? `<span>${escapeHtml(deadlineText)}</span>` : ''}
+          </div>
+          <div class="goal-actions">
+            <button class="btn-soft-blue" style="flex:1;" data-goal-deposit="${escapeHtml(g.id)}">+ Setor Tabungan</button>
+            <button class="btn-outline" style="min-height:40px;padding:0 16px;" data-goal-edit="${escapeHtml(g.id)}">Edit</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    html += `
+      <div style="padding:4px 16px 24px;">
+        <button id="btn-add-goal-bottom" class="btn-primary btn-block">+ Tambah Target Baru</button>
+      </div>
+    `;
+
+    el.innerHTML = html;
+    el.querySelector('#btn-add-goal-bottom').addEventListener('click', () => openGoalSheet());
+    el.querySelectorAll('[data-goal-deposit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = (state.goals || []).find(x => x.id === btn.dataset.goalDeposit);
+        if (g) openGoalDepositSheet(g);
+      });
+    });
+    el.querySelectorAll('[data-goal-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = (state.goals || []).find(x => x.id === btn.dataset.goalEdit);
+        if (g) openGoalSheet(g);
+      });
+    });
+  }
+
+  function renderRecurringPage() {
+    const el = $('recurring-content');
+    if (!el) return;
+    const items = [...(state.recurring || [])].sort((a, b) => (Number(a.dueDay) || 1) - (Number(b.dueDay) || 1));
+    const curKey = currentMonthKey();
+
+    if (!items.length) {
+      el.innerHTML = `
+        <div class="empty-state">
+          <div style="font-size:52px;margin-bottom:10px;">🔁</div>
+          <h3>Belum ada tagihan rutin</h3>
+          <p>Simpan jadwal rutin seperti listrik, Wi-Fi, kos, langganan, atau gaji agar bisa dicatat 1 klik tiap bulan.</p>
+          <button class="btn-primary" id="btn-empty-add-rec">+ Tambah Jadwal Rutin</button>
+        </div>
+      `;
+      $('btn-empty-add-rec').addEventListener('click', () => openRecurringSheet());
+      return;
+    }
+
+    const totalExp = items.filter(i => i.type !== 'INCOME').reduce((s, i) => s + (Number(i.amount) || 0), 0);
+    const unpaidExp = items.filter(i => i.type !== 'INCOME' && i.lastLoggedMonth !== curKey).reduce((s, i) => s + (Number(i.amount) || 0), 0);
+
+    let html = `
+      <div class="card card-pad" style="margin-top:4px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;color:var(--muted);">Tagihan rutin bulan ini</div>
+            <div class="font-display fw-bold" style="font-size:22px;margin-top:2px;">${formatRupiah(totalExp, { forceHide: true })}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--muted);">Belum dicatat</div>
+            <div class="font-display fw-bold ${unpaidExp > 0 ? 'text-expense' : 'text-income'}" style="font-size:16px;margin-top:2px;">${formatRupiah(unpaidExp, { forceHide: true })}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    html += items.map(item => {
+      const cat = getCategory(item.categoryId, item.type || 'EXPENSE');
+      const w = getWalletById(item.walletId);
+      const st = getRecurringStatus(item, curKey);
+      const stLabel = st === 'paid'
+        ? '✓ Sudah dicatat'
+        : st === 'overdue'
+          ? `Terlewat • Tgl ${item.dueDay}`
+          : st === 'due'
+            ? `Segera • Tgl ${item.dueDay}`
+            : `Tiap tgl ${item.dueDay}`;
+      const stCls = st === 'paid' ? 'paid' : st === 'overdue' ? 'overdue' : st === 'due' ? 'due' : '';
+
+      return `
+        <div class="card card-pad" style="margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="cat-badge" style="background:${escapeHtml(cat.color)};">${escapeHtml(cat.icon)}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div class="font-display fw-bold" style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
+                <div class="font-display fw-bold ${item.type === 'INCOME' ? 'text-income' : 'text-expense'}" style="font-size:14.5px;white-space:nowrap;">${item.type === 'INCOME' ? '+' : '-'}${formatRupiah(item.amount, { forceHide: true })}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
+                <span class="status-pill ${stCls}" style="${stCls ? '' : 'background:var(--surface-variant);color:var(--muted);'}">${escapeHtml(stLabel)}</span>
+                ${w ? `<span style="font-size:11.5px;color:var(--muted);">${escapeHtml(w.name)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="goal-actions">
+            ${st === 'paid'
+              ? `<button class="btn-outline" style="flex:1;min-height:40px;font-size:12.5px;" data-rec-undo="${escapeHtml(item.id)}">Tandai Belum Dicatat</button>`
+              : `<button class="btn-soft-blue" style="flex:1;" data-rec-log="${escapeHtml(item.id)}">✓ Catat Sekarang</button>`
+            }
+            <button class="btn-outline" style="min-height:40px;padding:0 16px;" data-rec-edit="${escapeHtml(item.id)}">Edit</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    html += `
+      <div style="padding:4px 16px 24px;">
+        <button id="btn-add-rec-bottom" class="btn-primary btn-block">+ Tambah Jadwal Rutin</button>
+      </div>
+    `;
+
+    el.innerHTML = html;
+    el.querySelector('#btn-add-rec-bottom').addEventListener('click', () => openRecurringSheet());
+    el.querySelectorAll('[data-rec-edit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = (state.recurring || []).find(x => x.id === btn.dataset.recEdit);
+        if (item) openRecurringSheet(item);
+      });
+    });
+    el.querySelectorAll('[data-rec-log]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = (state.recurring || []).find(x => x.id === btn.dataset.recLog);
+        if (!item) return;
+        const wid = getWalletById(item.walletId) ? item.walletId : (state.wallets[0]?.id || '');
+        if (!wid) { showToast('Tambahkan dompet terlebih dahulu'); return; }
+        state.transactions.push({
+          id: uid('tx'),
+          type: item.type || 'EXPENSE',
+          amount: Number(item.amount) || 0,
+          walletId: wid,
+          toWalletId: '',
+          categoryId: item.categoryId || (item.type === 'INCOME' ? 'lainnya_inc' : 'tagihan'),
+          date: toDateStr(new Date()),
+          note: `${item.name} (Rutin)`,
+          photoId: null,
+          createdAt: Date.now()
+        });
+        item.lastLoggedMonth = curKey;
+        saveState();
+        showToast(`${item.name} dicatat ke transaksi!`);
+        renderAll();
+      });
+    });
+    el.querySelectorAll('[data-rec-undo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = (state.recurring || []).find(x => x.id === btn.dataset.recUndo);
+        if (!item) return;
+        item.lastLoggedMonth = '';
+        saveState();
+        showToast('Status direset ke belum dicatat');
+        renderAll();
+      });
+    });
   }
 
   function renderCategoriesPage() {
@@ -1707,6 +2029,8 @@
     else if (ui.route === 'account') renderAccount();
     else if (ui.route === 'wallets') renderWalletsPage();
     else if (ui.route === 'categories') renderCategoriesPage();
+    else if (ui.route === 'goals') renderGoalsPage();
+    else if (ui.route === 'recurring') renderRecurringPage();
     else if (ui.route === 'reports') renderReportsPage();
   }
 
@@ -1834,7 +2158,7 @@
     const isFallback = editing && (editing.id === 'lainnya_exp' || editing.id === 'lainnya_inc');
     let draft = editing
       ? { ...editing }
-      : { id: null, name: '', icon: type === 'INCOME' ? '💰' : '🍽️', color: type === 'INCOME' ? '#1AAE64' : '#E55353' };
+      : { id: null, name: '', icon: type === 'INCOME' ? '💰' : '🍽️', color: type === 'INCOME' ? '#2563EB' : '#E55353' };
 
     const renderForm = () => {
       openSheet(editing ? 'Edit Kategori' : `Tambah Kategori ${type === 'INCOME' ? 'Pemasukan' : 'Pengeluaran'}`, `
@@ -1930,7 +2254,7 @@
     if (includeAll) {
       html += `
         <button class="cat-tile ${currentId === ALL_CATEGORIES ? 'active' : ''}" data-pick-c="${ALL_CATEGORIES}">
-          <div class="cat-badge" style="background:#1AAE64;">📊</div>
+          <div class="cat-badge" style="background:#2563EB;">📊</div>
           <span>Semua</span>
         </button>
       `;
@@ -2021,34 +2345,337 @@
 
   function openAlertsSheet() {
     const alerts = getActiveAlerts();
-    if (!alerts.length) {
-      openSheet('Pengingat Anggaran', `
+    const dueRecs = getDueRecurringItems();
+    if (!alerts.length && !dueRecs.length) {
+      openSheet('Pengingat & Tagihan', `
         <div style="text-align:center;padding:24px 8px;">
           <div style="font-size:40px;margin-bottom:8px;">✅</div>
-          <div class="font-display fw-bold" style="font-size:16px;margin-bottom:4px;">Semua anggaran aman!</div>
-          <div style="font-size:13px;color:var(--muted);">Belum ada pengeluaran bulan ini yang melewati 80% batas anggaran.</div>
+          <div class="font-display fw-bold" style="font-size:16px;margin-bottom:4px;">Semua aman terkendali!</div>
+          <div style="font-size:13px;color:var(--muted);">Tidak ada anggaran melebihi 80% dan tidak ada tagihan rutin yang mendekati jatuh tempo.</div>
         </div>
       `);
       return;
     }
-    const html = alerts.map(item => {
-      const cat = item.budget.categoryId === ALL_CATEGORIES
-        ? { name: 'Semua Kategori', icon: '📊', color: '#1AAE64' }
-        : getCategory(item.budget.categoryId, 'EXPENSE');
-      return `
-        <div style="padding:12px;border-radius:16px;background:var(--surface-variant);display:flex;gap:12px;align-items:center;">
-          <div class="cat-badge sm" style="background:${cat.color};">${cat.icon}</div>
-          <div style="flex:1;">
-            <div class="font-display fw-bold" style="font-size:14px;">${escapeHtml(cat.name)} — ${Math.round(item.ratio * 100)}%</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">
-              ${item.status === 'OVER' ? 'Melebihi batas' : 'Hampir habis'} (${formatRupiah(item.spent, { forceHide: true })} / ${formatRupiah(item.limit, { forceHide: true })})
+    let html = '';
+    if (dueRecs.length) {
+      html += `<span class="form-label">Tagihan Rutin Perlu Dicatat (${dueRecs.length})</span>`;
+      html += dueRecs.map(item => {
+        const cat = getCategory(item.categoryId, item.type || 'EXPENSE');
+        const st = getRecurringStatus(item);
+        return `
+          <div style="padding:12px;border-radius:16px;background:var(--surface-variant);display:flex;gap:12px;align-items:center;">
+            <div class="cat-badge sm" style="background:${escapeHtml(cat.color)};">${escapeHtml(cat.icon)}</div>
+            <div style="flex:1;">
+              <div class="font-display fw-bold" style="font-size:14px;">${escapeHtml(item.name)} — Tgl ${item.dueDay}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                ${st === 'overdue' ? 'Sudah melewati jatuh tempo' : 'Segera jatuh tempo'} • ${formatRupiah(item.amount, { forceHide: true })}
+              </div>
             </div>
           </div>
+        `;
+      }).join('') + `<button class="btn-soft-blue btn-block" id="btn-alerts-open-rec">Buka Tagihan &amp; Rutin</button>`;
+    }
+    if (alerts.length) {
+      html += `<span class="form-label" style="margin-top:${dueRecs.length ? '6px' : '0'};">Anggaran (${alerts.length})</span>`;
+      html += alerts.map(item => {
+        const cat = item.budget.categoryId === ALL_CATEGORIES
+          ? { name: 'Semua Kategori', icon: '📊', color: '#2563EB' }
+          : getCategory(item.budget.categoryId, 'EXPENSE');
+        return `
+          <div style="padding:12px;border-radius:16px;background:var(--surface-variant);display:flex;gap:12px;align-items:center;">
+            <div class="cat-badge sm" style="background:${escapeHtml(cat.color)};">${escapeHtml(cat.icon)}</div>
+            <div style="flex:1;">
+              <div class="font-display fw-bold" style="font-size:14px;">${escapeHtml(cat.name)} — ${Math.round(item.ratio * 100)}%</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                ${item.status === 'OVER' ? 'Melebihi batas' : 'Hampir habis'} (${formatRupiah(item.spent, { forceHide: true })} / ${formatRupiah(item.limit, { forceHide: true })})
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') + `<button class="btn-primary btn-block" id="btn-alerts-open-bg">Kelola Anggaran</button>`;
+    }
+    openSheet('Pengingat & Tagihan', html);
+    const recBtn = $('btn-alerts-open-rec');
+    if (recBtn) recBtn.addEventListener('click', () => { closeSheet(true); navigate('recurring'); });
+    const bgBtn = $('btn-alerts-open-bg');
+    if (bgBtn) bgBtn.addEventListener('click', () => { closeSheet(true); navigate('budgets'); });
+  }
+
+  function openGoalSheet(editing = null) {
+    let draft = editing
+      ? { ...editing }
+      : { id: null, name: '', icon: '🎯', color: '#2563EB', targetAmount: 1000000, savedAmount: 0, deadline: '' };
+
+    const renderForm = () => {
+      openSheet(editing ? 'Edit Target Tabungan' : 'Tambah Target Tabungan', `
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="cat-badge" id="gf-preview" style="width:52px;height:52px;font-size:24px;background:${escapeHtml(draft.color)};">${escapeHtml(draft.icon)}</div>
+          <div style="flex:1;">
+            <label class="form-label">Nama Target</label>
+            <input type="text" id="gf-name" class="form-input" maxlength="36" placeholder="Mis. Dana Darurat, Laptop, Liburan" value="${escapeHtml(draft.name)}" />
+          </div>
         </div>
-      `;
-    }).join('') + `<button class="btn-primary btn-block" id="btn-alerts-open-bg">Kelola Anggaran</button>`;
-    openSheet('Pengingat Anggaran', html);
-    $('btn-alerts-open-bg').addEventListener('click', () => { closeSheet(true); navigate('budgets'); });
+        <div>
+          <label class="form-label">Nominal Target (Rp)</label>
+          <input type="number" id="gf-target" class="form-input" min="1" value="${Number(draft.targetAmount) || ''}" placeholder="1000000" />
+        </div>
+        <div>
+          <label class="form-label">Sudah Terkumpul (Rp)</label>
+          <input type="number" id="gf-saved" class="form-input" min="0" value="${Number(draft.savedAmount) || 0}" />
+        </div>
+        <div>
+          <label class="form-label">Tanggal Target (Opsional)</label>
+          <input type="date" id="gf-deadline" class="form-input" value="${escapeHtml(draft.deadline || '')}" />
+        </div>
+        <div>
+          <label class="form-label">Ikon</label>
+          <div class="emoji-grid">
+            ${GOAL_EMOJIS.map(em => `<button type="button" class="emoji-pick ${draft.icon === em ? 'active' : ''}" data-gemoji="${em}">${em}</button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Warna</label>
+          <div class="swatch-row">
+            ${CAT_COLORS.slice(0, 8).map(c => `<button type="button" class="swatch ${draft.color === c ? 'active' : ''}" style="background:${c};" data-gcol="${c}"></button>`).join('')}
+          </div>
+        </div>
+        <button class="btn-primary btn-block" id="gf-save">${editing ? 'Simpan Perubahan' : 'Buat Target'}</button>
+        ${editing ? `<button class="btn-danger-soft" id="gf-delete">Hapus Target</button>` : ''}
+      `);
+
+      const syncDraft = () => {
+        draft.name = $('gf-name').value;
+        draft.targetAmount = Number($('gf-target').value) || 0;
+        draft.savedAmount = Math.max(0, Number($('gf-saved').value) || 0);
+        draft.deadline = $('gf-deadline').value || '';
+      };
+
+      document.querySelectorAll('[data-gemoji]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          syncDraft();
+          draft.icon = btn.dataset.gemoji;
+          renderForm();
+        });
+      });
+      document.querySelectorAll('[data-gcol]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          syncDraft();
+          draft.color = btn.dataset.gcol;
+          renderForm();
+        });
+      });
+
+      $('gf-save').addEventListener('click', () => {
+        syncDraft();
+        const name = draft.name.trim();
+        if (!name) { showToast('Nama target tidak boleh kosong'); return; }
+        if (draft.targetAmount <= 0) { showToast('Nominal target harus lebih dari 0'); return; }
+        if (!Array.isArray(state.goals)) state.goals = [];
+        if (editing) {
+          const idx = state.goals.findIndex(x => x.id === editing.id);
+          if (idx >= 0) state.goals[idx] = { ...state.goals[idx], ...draft, name };
+          showToast('Target tabungan diperbarui');
+        } else {
+          state.goals.push({ ...draft, id: uid('goal'), name, createdAt: Date.now() });
+          showToast('Target tabungan berhasil dibuat!');
+        }
+        saveState();
+        closeSheet();
+        renderAll();
+      });
+
+      const delBtn = $('gf-delete');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          if (!confirm(`Hapus target "${editing.name}"?`)) return;
+          state.goals = (state.goals || []).filter(x => x.id !== editing.id);
+          saveState();
+          closeSheet();
+          showToast('Target dihapus');
+          renderAll();
+        });
+      }
+    };
+    renderForm();
+  }
+
+  function openGoalDepositSheet(goal) {
+    let selectedWalletId = state.wallets[0]?.id || '';
+    openSheet(`Setor ke ${goal.name}`, `
+      <div style="font-size:13px;color:var(--muted);">
+        Saat ini: <strong style="color:var(--text);">${formatRupiah(goal.savedAmount || 0, { forceHide: true })}</strong> dari ${formatRupiah(goal.targetAmount, { forceHide: true })}
+      </div>
+      <div>
+        <label class="form-label">Nominal Setoran (Rp)</label>
+        <input type="number" id="gd-amount" class="form-input" min="1" placeholder="100000" value="100000" />
+        <div class="chip-row" style="margin-top:8px;">
+          ${[50000, 100000, 250000, 500000].map(v => `<button type="button" class="choice-chip" data-gd-quick="${v}">${formatCompact(v)}</button>`).join('')}
+        </div>
+      </div>
+      <label class="toggle-row" style="cursor:pointer;padding:6px 0;">
+        <div>
+          <div class="font-display fw-semibold" style="font-size:13px;">Catat sebagai pengeluaran</div>
+          <div style="font-size:11.5px;color:var(--muted);">Kurangi saldo dari dompet yang dipilih</div>
+        </div>
+        <span class="switch">
+          <input type="checkbox" id="gd-log-tx" />
+          <span class="switch-slider"></span>
+        </span>
+      </label>
+      <div id="gd-wallet-wrap" class="hidden">
+        <label class="form-label">Ambil dari Dompet</label>
+        <select id="gd-wallet" class="form-input">
+          ${state.wallets.map(w => `<option value="${escapeHtml(w.id)}" ${w.id === selectedWalletId ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn-primary btn-block" id="gd-save">Tambahkan Setoran</button>
+    `);
+
+    document.querySelectorAll('[data-gd-quick]').forEach(btn => {
+      btn.addEventListener('click', () => { $('gd-amount').value = btn.dataset.gdQuick; });
+    });
+    $('gd-log-tx').addEventListener('change', e => {
+      $('gd-wallet-wrap').classList.toggle('hidden', !e.target.checked);
+    });
+    $('gd-save').addEventListener('click', () => {
+      const amt = Number($('gd-amount').value) || 0;
+      if (amt <= 0) { showToast('Nominal setoran harus lebih dari 0'); return; }
+      const targetGoal = (state.goals || []).find(x => x.id === goal.id);
+      if (!targetGoal) return;
+      targetGoal.savedAmount = Math.max(0, Number(targetGoal.savedAmount) || 0) + amt;
+      if ($('gd-log-tx').checked && $('gd-wallet')?.value) {
+        state.transactions.push({
+          id: uid('tx'),
+          type: 'EXPENSE',
+          amount: amt,
+          walletId: $('gd-wallet').value,
+          toWalletId: '',
+          categoryId: 'lainnya_exp',
+          date: toDateStr(new Date()),
+          note: `Setoran target: ${targetGoal.name}`,
+          photoId: null,
+          createdAt: Date.now()
+        });
+      }
+      saveState();
+      closeSheet();
+      showToast(targetGoal.savedAmount >= targetGoal.targetAmount ? '🎉 Selamat! Target tabungan tercapai!' : `Setoran ${formatRupiah(amt)} ditambahkan!`);
+      renderAll();
+    });
+  }
+
+  function openRecurringSheet(editing = null) {
+    let draft = editing
+      ? { ...editing }
+      : {
+          id: null,
+          name: '',
+          type: 'EXPENSE',
+          amount: 100000,
+          categoryId: 'tagihan',
+          walletId: state.wallets[0]?.id || '',
+          dueDay: Math.min(28, new Date().getDate()),
+          lastLoggedMonth: ''
+        };
+
+    const renderForm = () => {
+      const cat = getCategory(draft.categoryId, draft.type);
+      openSheet(editing ? 'Edit Jadwal Rutin' : 'Tambah Tagihan / Rutin', `
+        <div class="seg-tabs" style="margin:0;">
+          <button type="button" class="seg-tab ${draft.type === 'EXPENSE' ? 'active' : ''}" data-rtype="EXPENSE">Pengeluaran</button>
+          <button type="button" class="seg-tab ${draft.type === 'INCOME' ? 'active' : ''}" data-rtype="INCOME">Pemasukan</button>
+        </div>
+        <div>
+          <label class="form-label">Nama Jadwal</label>
+          <input type="text" id="rf-name" class="form-input" maxlength="36" placeholder="Mis. Listrik, Wi-Fi, Kos, Gaji" value="${escapeHtml(draft.name)}" />
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div style="flex:1;">
+            <label class="form-label">Nominal (Rp)</label>
+            <input type="number" id="rf-amount" class="form-input" min="1" value="${Number(draft.amount) || ''}" />
+          </div>
+          <div style="width:110px;">
+            <label class="form-label">Tanggal (1–31)</label>
+            <input type="number" id="rf-day" class="form-input" min="1" max="31" value="${Number(draft.dueDay) || 1}" />
+          </div>
+        </div>
+        <div>
+          <label class="form-label">Kategori</label>
+          <button type="button" class="form-input" id="rf-pick-cat" style="display:flex;align-items:center;gap:10px;text-align:left;">
+            <span class="cat-badge sm" style="background:${escapeHtml(cat.color)};">${escapeHtml(cat.icon)}</span>
+            <span class="fw-semibold">${escapeHtml(cat.name)}</span>
+          </button>
+        </div>
+        <div>
+          <label class="form-label">Dompet</label>
+          <select id="rf-wallet" class="form-input">
+            ${state.wallets.map(w => `<option value="${escapeHtml(w.id)}" ${w.id === draft.walletId ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}
+          </select>
+        </div>
+        <button class="btn-primary btn-block" id="rf-save">${editing ? 'Simpan Perubahan' : 'Simpan Jadwal'}</button>
+        ${editing ? `<button class="btn-danger-soft" id="rf-delete">Hapus Jadwal</button>` : ''}
+      `);
+
+      const syncDraft = () => {
+        draft.name = $('rf-name').value;
+        draft.amount = Number($('rf-amount').value) || 0;
+        draft.dueDay = Math.max(1, Math.min(31, Number($('rf-day').value) || 1));
+        draft.walletId = $('rf-wallet').value || draft.walletId;
+      };
+
+      document.querySelectorAll('[data-rtype]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          syncDraft();
+          draft.type = btn.dataset.rtype;
+          draft.categoryId = draft.type === 'INCOME'
+            ? (state.categories.income[0]?.id || 'lainnya_inc')
+            : (state.categories.expense.find(c => c.id === 'tagihan')?.id || state.categories.expense[0]?.id || 'lainnya_exp');
+          renderForm();
+        });
+      });
+
+      $('rf-pick-cat').addEventListener('click', () => {
+        syncDraft();
+        openCategoryPicker({
+          type: draft.type,
+          includeAll: false,
+          currentId: draft.categoryId,
+          onPick: cid => { draft.categoryId = cid; renderForm(); }
+        });
+      });
+
+      $('rf-save').addEventListener('click', () => {
+        syncDraft();
+        const name = draft.name.trim();
+        if (!name) { showToast('Nama jadwal tidak boleh kosong'); return; }
+        if (draft.amount <= 0) { showToast('Nominal harus lebih dari 0'); return; }
+        if (!Array.isArray(state.recurring)) state.recurring = [];
+        if (editing) {
+          const idx = state.recurring.findIndex(x => x.id === editing.id);
+          if (idx >= 0) state.recurring[idx] = { ...state.recurring[idx], ...draft, name };
+          showToast('Jadwal rutin diperbarui');
+        } else {
+          state.recurring.push({ ...draft, id: uid('rec'), name, createdAt: Date.now() });
+          showToast('Jadwal rutin ditambahkan!');
+        }
+        saveState();
+        closeSheet();
+        renderAll();
+      });
+
+      const delBtn = $('rf-delete');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          if (!confirm(`Hapus jadwal "${editing.name}"?`)) return;
+          state.recurring = (state.recurring || []).filter(x => x.id !== editing.id);
+          saveState();
+          closeSheet();
+          showToast('Jadwal rutin dihapus');
+          renderAll();
+        });
+      }
+    };
+    renderForm();
   }
 
   function openWalletSheet(editing = null) {
@@ -2183,7 +2810,7 @@
 
     const renderForm = () => {
       const cat = draft.categoryId === ALL_CATEGORIES
-        ? { name: 'Semua Kategori', icon: '📊', color: '#1AAE64' }
+        ? { name: 'Semua Kategori', icon: '📊', color: '#2563EB' }
         : getCategory(draft.categoryId, 'EXPENSE');
       const w = draft.walletId === ALL_WALLETS ? null : getWalletById(draft.walletId);
 
@@ -2595,12 +3222,48 @@
     renderAll();
   }
 
+  function csvCell(val) {
+    const s = String(val ?? '');
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function exportCsv() {
+    const sorted = [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const header = ['Tanggal', 'Tipe', 'Kategori', 'Dompet', 'Dompet Tujuan', 'Nominal', 'Catatan'];
+    const lines = [header.join(',')];
+    sorted.forEach(tx => {
+      const cat = getCategory(tx.categoryId, tx.type);
+      const w = getWalletById(tx.walletId);
+      const w2 = tx.toWalletId ? getWalletById(tx.toWalletId) : null;
+      const tipe = tx.type === 'INCOME' ? 'Pemasukan' : tx.type === 'TRANSFER' ? 'Transfer' : 'Pengeluaran';
+      lines.push([
+        tx.date || '',
+        tipe,
+        cat.name || '',
+        w ? w.name : '',
+        w2 ? w2.name : '',
+        Number(tx.amount) || 0,
+        tx.note || ''
+      ].map(csvCell).join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dompetku-transaksi-${toDateStr(new Date())}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`Ekspor CSV (${sorted.length} transaksi) berhasil diunduh`);
+  }
+
   /* -------------------- Backup Export / Import -------------------- */
   async function exportBackup() {
     const photos = await PhotoStore.getAll();
     const payload = JSON.stringify({
       app: 'DompetKu PWA',
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       ...state,
       photos
@@ -2638,6 +3301,8 @@
           categories: ensureCategories(parsed.categories),
           transactions: parsed.transactions,
           budgets: parsed.budgets,
+          goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+          recurring: Array.isArray(parsed.recurring) ? parsed.recurring : [],
           settings: {
             ...state.settings,
             hideBalance: Boolean(parsed.settings?.hideBalance),
@@ -2682,7 +3347,19 @@
     $('btn-ov-alerts').addEventListener('click', openAlertsSheet);
     $('btn-see-all-wallets').addEventListener('click', () => navigate('wallets'));
     $('btn-ov-reports').addEventListener('click', () => navigate('reports'));
+    $('ov-goals-card').addEventListener('click', () => navigate('goals'));
     $('ov-budget-card').addEventListener('click', () => navigate('budgets'));
+    $('qa-transfer').addEventListener('click', () => {
+      if (state.wallets.length < 2) {
+        showToast('Tambahkan minimal 2 dompet untuk melakukan transfer');
+        navigate('wallets');
+        return;
+      }
+      openTxModal(null, 'TRANSFER');
+    });
+    $('qa-goals').addEventListener('click', () => navigate('goals'));
+    $('qa-recurring').addEventListener('click', () => navigate('recurring'));
+    $('qa-reports').addEventListener('click', () => navigate('reports'));
 
     $('ov-tab-expense').addEventListener('click', () => { ui.ovMetric = 'EXPENSE'; ui.ovSelectedDay = null; renderOverview(); });
     $('ov-tab-income').addEventListener('click', () => { ui.ovMetric = 'INCOME'; ui.ovSelectedDay = null; renderOverview(); });
@@ -2728,6 +3405,12 @@
       ui.txSelectedDate = null;
       renderTransactions();
     });
+    document.querySelectorAll('.filter-chip[data-tx-filter]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        ui.txTypeFilter = chip.dataset.txFilter || 'ALL';
+        renderTransactions();
+      });
+    });
 
     // Budgets
     $('bg-wallet-chip').addEventListener('click', () => {
@@ -2744,6 +3427,8 @@
     // Account
     $('acc-open-wallets').addEventListener('click', () => navigate('wallets'));
     $('acc-open-categories').addEventListener('click', () => navigate('categories'));
+    $('acc-open-goals').addEventListener('click', () => navigate('goals'));
+    $('acc-open-recurring').addEventListener('click', () => navigate('recurring'));
     $('acc-open-budgets').addEventListener('click', () => navigate('budgets'));
     $('acc-open-reports').addEventListener('click', () => navigate('reports'));
     $('toggle-hide-balance').addEventListener('change', e => {
@@ -2758,6 +3443,7 @@
       renderAll();
     });
     $('btn-export-json').addEventListener('click', () => { exportBackup(); });
+    $('btn-export-csv').addEventListener('click', () => { exportCsv(); });
     $('btn-import-json').addEventListener('click', () => $('import-file-input').click());
     $('import-file-input').addEventListener('change', e => {
       const file = e.target.files?.[0];
@@ -2765,7 +3451,7 @@
       e.target.value = '';
     });
     $('btn-reset-data').addEventListener('click', async () => {
-      if (!confirm('Hapus semua dompet, kategori khusus, transaksi, foto, dan anggaran dari perangkat ini? Pastikan sudah ekspor backup jika perlu.')) return;
+      if (!confirm('Hapus semua dompet, kategori khusus, transaksi, foto, target tabungan, jadwal rutin, dan anggaran dari perangkat ini? Pastikan sudah ekspor backup jika perlu.')) return;
       state = defaultState();
       await PhotoStore.clear();
       ui.selectedWalletId = ALL_WALLETS;
@@ -2786,6 +3472,14 @@
     $('cat-tab-inc').addEventListener('click', () => { ui.catTab = 'INCOME'; renderCategoriesPage(); });
     $('btn-add-category-top').addEventListener('click', () => openCategorySheet(ui.catTab));
     $('btn-add-category-bottom').addEventListener('click', () => openCategorySheet(ui.catTab));
+
+    // Goals sub-page
+    $('goals-back').addEventListener('click', () => handleBackPress(false));
+    $('btn-add-goal-top').addEventListener('click', () => openGoalSheet());
+
+    // Recurring sub-page
+    $('recurring-back').addEventListener('click', () => handleBackPress(false));
+    $('btn-add-recurring-top').addEventListener('click', () => openRecurringSheet());
 
     // Reports sub-page
     $('reports-back').addEventListener('click', () => handleBackPress(false));

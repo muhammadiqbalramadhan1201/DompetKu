@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1AAE64" />
+  <meta name="theme-color" content="#2563EB" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -23,22 +23,79 @@
     <main class="page-container">
       <!-- PAGE: RINGKASAN -->
       <section id="page-overview" class="page active">
-        <div class="overview-header">
-          <div style="min-width:0;flex:1;">
-            <div class="balance-row">
-              <div id="ov-total-balance" class="balance-big">Rp 0</div>
-              <button class="icon-btn" id="btn-toggle-eye" aria-label="Tampilkan atau sembunyikan saldo">
-                <svg id="eye-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
+        <header class="brand-topbar">
+          <div class="brand-mark">
+            <img src="./icon-192.png" alt="DompetKu" />
+            <div>
+              <div class="brand-title">DompetKu</div>
+              <div class="brand-greeting" id="ov-greeting">Kelola uangmu lebih cerdas</div>
             </div>
-            <div class="balance-sub">Jumlah saldo</div>
           </div>
-          <button class="icon-btn" id="btn-ov-search" aria-label="Cari transaksi">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <div style="display:flex;align-items:center;gap:2px;">
+            <button class="icon-btn" id="btn-ov-search" aria-label="Cari transaksi">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button class="icon-btn" id="btn-ov-alerts" aria-label="Pengingat anggaran dan tagihan">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="alert-badge" class="badge-dot hidden">0</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Blue Hero Balance Card -->
+        <div class="hero-card">
+          <div class="hero-glow"></div>
+          <div class="hero-top">
+            <span class="hero-label">Total Saldo Aktif</span>
+            <button class="hero-eye-btn" id="btn-toggle-eye" aria-label="Tampilkan atau sembunyikan saldo">
+              <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div id="ov-total-balance" class="hero-balance">Rp 0</div>
+          <div class="hero-stats">
+            <div class="hero-stat-pill">
+              <span class="hero-stat-arrow up">↙</span>
+              <div>
+                <div class="hero-stat-lbl">Masuk bulan ini</div>
+                <div id="ov-hero-income" class="hero-stat-val">Rp 0</div>
+              </div>
+            </div>
+            <div class="hero-stat-pill">
+              <span class="hero-stat-arrow down">↗</span>
+              <div>
+                <div class="hero-stat-lbl">Keluar bulan ini</div>
+                <div id="ov-hero-expense" class="hero-stat-val">Rp 0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions Strip -->
+        <div class="quick-actions">
+          <button class="qa-btn" id="qa-transfer">
+            <span class="qa-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg>
+            </span>
+            <span>Transfer</span>
           </button>
-          <button class="icon-btn" id="btn-ov-alerts" aria-label="Pengingat anggaran">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span id="alert-badge" class="badge-dot hidden">0</span>
+          <button class="qa-btn" id="qa-goals">
+            <span class="qa-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+            </span>
+            <span>Tabungan</span>
+          </button>
+          <button class="qa-btn" id="qa-recurring">
+            <span class="qa-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.4 6.4"/><path d="M3 12a9 9 0 0 1 15.4-6.4"/><polyline points="17 2 18.5 6 14.5 6.5"/><polyline points="7 22 5.5 18 9.5 17.5"/></svg>
+            </span>
+            <span>Rutin</span>
+            <span id="qa-recurring-badge" class="qa-mini-dot hidden"></span>
+          </button>
+          <button class="qa-btn" id="qa-reports">
+            <span class="qa-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
+            </span>
+            <span>Laporan</span>
           </button>
         </div>
 
@@ -55,29 +112,29 @@
 
         <!-- Dompet Saya Card -->
         <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 10px 6px 18px;">
-            <span class="font-display fw-bold" style="font-size:16px;">Dompet Saya</span>
+          <div class="card-head-row">
+            <span class="card-title">Dompet Saya</span>
             <button class="link-btn" id="btn-see-all-wallets">Lihat semua</button>
           </div>
           <div class="divider" style="margin:0 16px;"></div>
           <div id="ov-wallets-list"></div>
         </div>
 
-        <!-- Laporan Bulan Ini -->
-        <div class="section-header" style="margin-top:4px;">
-          <span>Laporan bulan ini</span>
-          <button class="link-btn" id="btn-ov-reports">Melihat laporan-laporan</button>
+        <!-- Analisis Bulan Ini -->
+        <div class="section-header">
+          <span>Analisis bulan ini</span>
+          <button class="link-btn" id="btn-ov-reports">Detail laporan</button>
         </div>
 
         <div class="card">
           <div class="metric-tabs">
             <button class="metric-tab active expense" id="ov-tab-expense">
-              <span class="label">Total pengeluaran</span>
+              <span class="label">Pengeluaran</span>
               <span class="val text-expense" id="ov-expense-total">Rp 0</span>
               <span class="indicator"></span>
             </button>
             <button class="metric-tab income" id="ov-tab-income">
-              <span class="label">Total pendapatan</span>
+              <span class="label">Pemasukan</span>
               <span class="val text-income" id="ov-income-total">Rp 0</span>
               <span class="indicator"></span>
             </button>
@@ -129,10 +186,19 @@
           </div>
         </div>
 
+        <!-- Mini Target Tabungan -->
+        <div class="card card-pad" id="ov-goals-card" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="card-title">Target Tabungan</span>
+            <span class="text-primary fw-bold" style="font-size:13px;" id="ov-goals-action">Buat</span>
+          </div>
+          <div id="ov-goals-body"></div>
+        </div>
+
         <!-- Mini Anggaran Bulan Ini -->
         <div class="card card-pad" id="ov-budget-card" style="cursor:pointer;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span class="font-display fw-bold" style="font-size:15px;">Anggaran Bulan Ini</span>
+            <span class="card-title">Anggaran Bulan Ini</span>
             <span class="text-primary fw-bold" style="font-size:13px;" id="ov-budget-action">Atur</span>
           </div>
           <div id="ov-budget-body"></div>
@@ -166,13 +232,21 @@
         <div class="tx-action-bar">
           <button class="tx-action-btn" id="btn-tx-reports">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="18" y1="20" x2="18" y2="10"/></svg>
-            Melihat laporan
+            Laporan
           </button>
           <span class="tx-action-sep"></span>
           <button class="tx-action-btn" id="btn-toggle-calendar">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span id="cal-toggle-label">Tampilkan kalender</span>
+            <span id="cal-toggle-label">Kalender</span>
           </button>
+        </div>
+
+        <!-- Type Filter Chips -->
+        <div class="filter-chip-row" id="tx-type-filters">
+          <button class="filter-chip active" data-tx-filter="ALL">Semua</button>
+          <button class="filter-chip" data-tx-filter="EXPENSE">Pengeluaran</button>
+          <button class="filter-chip" data-tx-filter="INCOME">Pemasukan</button>
+          <button class="filter-chip" data-tx-filter="TRANSFER">Transfer</button>
         </div>
 
         <div id="calendar-panel" class="calendar-panel hidden">
@@ -213,14 +287,14 @@
 
       <!-- PAGE: AKUN -->
       <section id="page-account" class="page">
-        <div style="padding:16px 20px 10px;">
-          <h2 class="font-display fw-bold" style="font-size:24px;">Akun &amp; Aplikasi</h2>
+        <div style="padding:18px 20px 10px;">
+          <h2 class="font-display fw-bold" style="font-size:24px;">Akun &amp; Pengaturan</h2>
         </div>
 
         <!-- Install PWA Card -->
         <div class="card card-pad">
           <div style="display:flex;align-items:center;gap:14px;">
-            <img src="./icon-192.png" alt="Logo DompetKu" style="width:52px;height:52px;border-radius:14px;" />
+            <img src="./icon-192.png" alt="Logo DompetKu" style="width:54px;height:54px;border-radius:15px;box-shadow:var(--shadow);" />
             <div style="flex:1;min-width:0;">
               <div class="font-display fw-bold" style="font-size:16px;">DompetKu Web (PWA)</div>
               <div id="pwa-status-text" style="font-size:12px;color:var(--muted);margin-top:2px;">Pasang di layar utama seperti aplikasi asli</div>
@@ -234,7 +308,7 @@
 
         <div class="card">
           <button class="list-row" id="acc-open-wallets">
-            <div class="cat-badge sm" style="background:var(--primary);">💼</div>
+            <div class="cat-badge sm" style="background:#2563EB;">💼</div>
             <div class="list-row-main">
               <div class="list-row-title">Kelola Dompet</div>
               <div class="list-row-sub" id="acc-wallets-count">0 dompet aktif</div>
@@ -243,7 +317,7 @@
           </button>
           <div class="divider divider-inset"></div>
           <button class="list-row" id="acc-open-categories">
-            <div class="cat-badge sm" style="background:#FF9800;">🏷️</div>
+            <div class="cat-badge sm" style="background:#F59E0B;">🏷️</div>
             <div class="list-row-main">
               <div class="list-row-title">Kelola Kategori</div>
               <div class="list-row-sub" id="acc-categories-count">0 kategori</div>
@@ -251,8 +325,26 @@
             <span class="text-muted">›</span>
           </button>
           <div class="divider divider-inset"></div>
+          <button class="list-row" id="acc-open-goals">
+            <div class="cat-badge sm" style="background:#059669;">🎯</div>
+            <div class="list-row-main">
+              <div class="list-row-title">Target Tabungan</div>
+              <div class="list-row-sub" id="acc-goals-count">0 target aktif</div>
+            </div>
+            <span class="text-muted">›</span>
+          </button>
+          <div class="divider divider-inset"></div>
+          <button class="list-row" id="acc-open-recurring">
+            <div class="cat-badge sm" style="background:#7C3AED;">🔁</div>
+            <div class="list-row-main">
+              <div class="list-row-title">Tagihan &amp; Rutin</div>
+              <div class="list-row-sub" id="acc-recurring-count">0 jadwal bulanan</div>
+            </div>
+            <span class="text-muted">›</span>
+          </button>
+          <div class="divider divider-inset"></div>
           <button class="list-row" id="acc-open-budgets">
-            <div class="cat-badge sm" style="background:#0288D1;">📊</div>
+            <div class="cat-badge sm" style="background:#0284C7;">📊</div>
             <div class="list-row-main">
               <div class="list-row-title">Anggaran Bulanan</div>
               <div class="list-row-sub" id="acc-budgets-count">0 anggaran bulan ini</div>
@@ -261,7 +353,7 @@
           </button>
           <div class="divider divider-inset"></div>
           <button class="list-row" id="acc-open-reports">
-            <div class="cat-badge sm" style="background:#00897B;">📈</div>
+            <div class="cat-badge sm" style="background:#0D9488;">📈</div>
             <div class="list-row-main">
               <div class="list-row-title">Laporan Keuangan</div>
               <div class="list-row-sub">Arus kas 6 bulan &amp; rincian kategori</div>
@@ -285,7 +377,7 @@
           <div class="toggle-row">
             <div>
               <div class="font-display fw-bold" style="font-size:14px;">Mode Gelap</div>
-              <div style="font-size:12px;color:var(--muted);">Tampilan nyaman di malam hari</div>
+              <div style="font-size:12px;color:var(--muted);">Tema biru malam yang nyaman di mata</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggle-dark-mode" />
@@ -295,14 +387,15 @@
         </div>
 
         <div class="card card-pad" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="font-display fw-bold" style="font-size:14px;">Cadangan Data (Lokal Offline)</div>
-          <div style="font-size:12px;color:var(--muted);line-height:1.4;">Semua catatan tersimpan otomatis di perangkat Anda. Ekspor backup JSON kapan saja agar aman.</div>
+          <div class="font-display fw-bold" style="font-size:14px;">Cadangan &amp; Ekspor Data</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.45;">Semua catatan &amp; foto tersimpan lokal offline di perangkat Anda.</div>
           <div style="display:flex;gap:10px;margin-top:4px;">
-            <button id="btn-export-json" class="btn-outline" style="flex:1;">Ekspor JSON</button>
+            <button id="btn-export-json" class="btn-outline" style="flex:1;">Backup JSON</button>
             <button id="btn-import-json" class="btn-outline" style="flex:1;">Impor JSON</button>
             <input type="file" id="import-file-input" accept="application/json" class="hidden" />
           </div>
-          <button id="btn-reset-data" class="btn-danger-soft" style="margin-top:4px;">Hapus Semua Data</button>
+          <button id="btn-export-csv" class="btn-outline btn-block">Ekspor Excel (CSV)</button>
+          <button id="btn-reset-data" class="btn-danger-soft" style="margin-top:2px;">Hapus Semua Data</button>
         </div>
       </section>
 
@@ -342,7 +435,7 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
         </div>
-        <div style="padding:10px 16px 4px;">
+        <div style="padding:12px 16px 4px;">
           <div class="seg-tabs" style="margin:0;">
             <button class="seg-tab active" id="cat-tab-exp">Pengeluaran</button>
             <button class="seg-tab" id="cat-tab-inc">Pemasukan</button>
@@ -352,6 +445,34 @@
         <div style="padding:10px 16px 24px;">
           <button id="btn-add-category-bottom" class="btn-primary btn-block">+ Tambah Kategori Baru</button>
         </div>
+      </section>
+
+      <!-- SUB-PAGE: TARGET TABUNGAN -->
+      <section id="page-goals" class="page">
+        <div class="sub-topbar">
+          <button class="icon-btn" id="goals-back" aria-label="Kembali">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2>Target Tabungan</h2>
+          <button class="icon-btn text-primary" id="btn-add-goal-top" aria-label="Tambah target">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div id="goals-content" style="padding-top:12px;"></div>
+      </section>
+
+      <!-- SUB-PAGE: TAGIHAN & RUTIN -->
+      <section id="page-recurring" class="page">
+        <div class="sub-topbar">
+          <button class="icon-btn" id="recurring-back" aria-label="Kembali">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2>Tagihan &amp; Rutin</h2>
+          <button class="icon-btn text-primary" id="btn-add-recurring-top" aria-label="Tambah jadwal rutin">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+        </div>
+        <div id="recurring-content" style="padding-top:12px;"></div>
       </section>
 
       <!-- SUB-PAGE: LAPORAN KEUANGAN -->
@@ -419,28 +540,37 @@
       </section>
     </main>
 
-    <!-- Bottom Navigation Bar -->
-    <nav id="bottom-nav" class="bottom-nav">
-      <button class="nav-item active" data-route="overview">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
-        <span>Ringkasan</span>
+    <!-- Instagram-style Bottom Navigation Bar (icon-only, center rounded-square +) -->
+    <nav id="bottom-nav" class="bottom-nav ig-nav" aria-label="Menu utama">
+      <button class="nav-item active" data-route="overview" aria-label="Ringkasan">
+        <svg class="ig-icon-outline" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>
+        <svg class="ig-icon-filled" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12.64 2.24a1 1 0 0 0-1.28 0l-9 7.5A1 1 0 0 0 3 11.5h1v8.5a2 2 0 0 0 2 2h4v-6h4v6h4a2 2 0 0 0 2-2v-8.5h1a1 1 0 0 0 .64-1.76l-9-7.5Z"/></svg>
+        <span class="ig-dot"></span>
       </button>
-      <button class="nav-item" data-route="transactions">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-        <span>Transaksi</span>
+
+      <button class="nav-item" data-route="transactions" aria-label="Transaksi">
+        <svg class="ig-icon-outline" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+        <svg class="ig-icon-filled" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V5a3 3 0 0 0-3-3H7Zm1 6a1 1 0 1 1 0-2h8a1 1 0 1 1 0 2H8Zm0 4a1 1 0 1 1 0-2h8a1 1 0 1 1 0 2H8Zm0 4a1 1 0 1 1 0-2h4a1 1 0 1 1 0 2H8Z"/></svg>
+        <span class="ig-dot"></span>
       </button>
-      <div class="nav-fab-slot">
-        <button class="nav-fab" id="btn-fab-add" aria-label="Tambah transaksi">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        </button>
-      </div>
-      <button class="nav-item" data-route="budgets">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-        <span>Anggaran</span>
+
+      <button class="ig-add-btn" id="btn-fab-add" aria-label="Tambah transaksi">
+        <span class="ig-add-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </span>
       </button>
-      <button class="nav-item" data-route="account">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-        <span>Akun</span>
+
+      <button class="nav-item" data-route="budgets" aria-label="Anggaran">
+        <svg class="ig-icon-outline" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <svg class="ig-icon-filled" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M11 2.05A10 10 0 1 0 21.95 13H11V2.05Zm2 0V11h8.95A10.02 10.02 0 0 0 13 2.05Z"/></svg>
+        <span class="ig-dot"></span>
+      </button>
+
+      <button class="nav-item" data-route="account" aria-label="Akun">
+        <span class="ig-profile-ring">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c0-3.5 3.2-6 7-6s7 2.5 7 6"/></svg>
+        </span>
+        <span class="ig-dot"></span>
       </button>
     </nav>
   </div>
